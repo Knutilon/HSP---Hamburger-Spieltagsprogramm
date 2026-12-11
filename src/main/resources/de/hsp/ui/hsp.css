@@ -1,0 +1,95 @@
+/* HSP – Hamburger Spieltags-Programm · SPDX-License-Identifier: AGPL-3.0-or-later */
+.root {
+    -hsp-bg: #f6f7f8; -hsp-card: #ffffff; -hsp-line: #e4e6ea; -hsp-text: #2b2b2b; -hsp-navy: #1f2933; -hsp-muted: #5f6773;
+    -hsp-prim: #187250; -hsp-pill: #ffffff; -hsp-pillB: #d7dbe0; -hsp-field: #f0f1f3; -hsp-sel: #e4f7ef; -hsp-selT: #0f5a3e;
+    -hsp-tq: #5fd3a8; -hsp-tqT: #0b3d2c; -hsp-chip: #eceff3; -hsp-chipT: #3d4652; -hsp-red: #b42318; -hsp-liveBg: #fdecec;
+    -hsp-note: #fff8ec; -hsp-noteB: #f1d39b; -hsp-noteT: #6b4a00; -hsp-row: #f6f7f8;
+    -fx-font-size: 13px;
+    -fx-font-family: "Segoe UI", "Helvetica Neue", "Arial", sans-serif;
+    -fx-background-color: -hsp-bg;
+    -fx-text-fill: -hsp-text;
+    -fx-base: -hsp-card;
+    -fx-control-inner-background: -hsp-field;
+    -fx-focus-color: -hsp-prim;
+    -fx-faint-focus-color: transparent;
+    -fx-accent: -hsp-prim;
+}
+.label { -fx-text-fill: -hsp-text; }
+.muted { -fx-text-fill: -hsp-muted; -fx-font-size: 12px; }
+.h1 { -fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: -hsp-navy; }
+.h2 { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -hsp-navy; }
+.h3 { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -hsp-muted; }
+
+.app-header { -fx-background-color: -hsp-card; -fx-border-color: transparent transparent -hsp-line transparent; -fx-padding: 8 20 8 20; }
+.brand { -fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: -hsp-prim; }
+.nav { -fx-background-color: transparent; -fx-text-fill: -hsp-navy; -fx-font-weight: bold; -fx-padding: 8 12 8 12; -fx-background-radius: 999; -fx-min-height: 32px; }
+.nav:hover { -fx-background-color: -hsp-chip; }
+.nav:selected { -fx-background-color: -hsp-tq; -fx-text-fill: -hsp-tqT; }
+
+.card { -fx-background-color: -hsp-card; -fx-background-radius: 14; -fx-padding: 14 18 14 18;
+        -fx-effect: dropshadow(gaussian, rgba(31,41,51,0.10), 14, 0, 0, 2); }
+.note { -fx-background-color: -hsp-note; -fx-border-color: -hsp-noteB; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 10 14 10 14; }
+.note .label { -fx-text-fill: -hsp-noteT; }
+
+.button, .toggle-button, .menu-button { -fx-background-color: -hsp-pill; -fx-border-color: -hsp-pillB; -fx-border-radius: 999; -fx-background-radius: 999;
+        -fx-text-fill: -hsp-navy; -fx-font-weight: bold; -fx-padding: 0 16 0 16; -fx-min-height: 32px; -fx-pref-height: 32px; -fx-cursor: hand; }
+.button:hover, .toggle-button:hover, .menu-button:hover { -fx-background-color: -hsp-chip; }
+.menu-button .label { -fx-text-fill: -hsp-navy; }
+.menu-button .arrow { -fx-background-color: -hsp-navy; }
+.button.prim, .button:default { -fx-background-color: -hsp-prim; -fx-border-color: -hsp-prim; -fx-text-fill: white; }
+.button.prim:hover { -fx-background-color: derive(-hsp-prim, -12%); }
+.button.gefahr { -fx-text-fill: -hsp-red; }
+.button.gross { -fx-font-size: 22px; -fx-min-height: 56px; -fx-pref-height: 56px; -fx-padding: 0 22 0 22; }
+.button:disabled, .toggle-button:disabled { -fx-opacity: 0.45; }
+
+.segment { -fx-background-radius: 0; -fx-border-radius: 0; -fx-border-width: 1 0 1 1; }
+.segment.first { -fx-background-radius: 999 0 0 999; -fx-border-radius: 999 0 0 999; }
+.segment.last { -fx-background-radius: 0 999 999 0; -fx-border-radius: 0 999 999 0; -fx-border-width: 1; }
+.toggle-button:selected { -fx-background-color: -hsp-tq; -fx-text-fill: -hsp-tqT; -fx-border-color: -hsp-tq; }
+
+.text-field, .date-picker .text-field, .password-field, .text-area .content { -fx-background-color: -hsp-field; -fx-text-fill: -hsp-text;
+        -fx-background-radius: 999; -fx-border-color: transparent; -fx-border-radius: 999; -fx-min-height: 32px; -fx-padding: 0 12 0 12;
+        -fx-prompt-text-fill: -hsp-muted; }
+.text-area { -fx-background-color: -hsp-field; -fx-background-radius: 12; }
+.text-area .content { -fx-background-radius: 12; -fx-padding: 6 10 6 10; }
+.text-field:focused { -fx-border-color: -hsp-prim; }
+.text-field.falsch { -fx-border-color: -hsp-red; -fx-border-width: 2; }
+.satz { -fx-alignment: center; -fx-padding: 0 4 0 4; }
+.date-picker { -fx-background-color: transparent; }
+.date-picker .arrow-button { -fx-background-color: transparent; }
+.combo-box { -fx-background-color: -hsp-field; -fx-background-radius: 999; -fx-border-color: transparent; -fx-min-height: 32px; }
+.combo-box .list-cell { -fx-text-fill: -hsp-text; -fx-padding: 0 4 0 8; }
+.combo-box-popup .list-view { -fx-background-color: -hsp-card; }
+.combo-box-popup .list-cell { -fx-background-color: -hsp-card; -fx-text-fill: -hsp-text; -fx-padding: 6 10 6 10; }
+.combo-box-popup .list-cell:hover, .combo-box-popup .list-cell:selected { -fx-background-color: -hsp-sel; -fx-text-fill: -hsp-selT; }
+.check-box .box { -fx-background-color: -hsp-card; -fx-border-color: -hsp-pillB; -fx-border-radius: 4; -fx-background-radius: 4; }
+.check-box:selected .mark { -fx-background-color: -hsp-prim; }
+.check-box { -fx-text-fill: -hsp-text; }
+.context-menu { -fx-background-color: -hsp-card; }
+.menu-item .label { -fx-text-fill: -hsp-text; }
+.menu-item:focused { -fx-background-color: -hsp-sel; }
+
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
+.scroll-pane { -fx-padding: 0; }
+
+.chip { -fx-background-color: -hsp-chip; -fx-text-fill: -hsp-chipT; -fx-background-radius: 999; -fx-padding: 2 10 2 10; -fx-font-size: 12px; -fx-font-weight: bold; }
+.chip.lauf { -fx-background-color: -hsp-sel; -fx-text-fill: -hsp-selT; }
+.chip.live { -fx-background-color: -hsp-liveBg; -fx-text-fill: -hsp-red; }
+.badge { -fx-background-color: -hsp-sel; -fx-text-fill: -hsp-selT; -fx-background-radius: 8; -fx-font-weight: bold; -fx-font-size: 12px;
+         -fx-min-width: 32px; -fx-alignment: center; -fx-padding: 4 6 4 6; }
+.badge.gast { -fx-background-color: -hsp-chip; -fx-text-fill: -hsp-chipT; }
+.zeile { -fx-border-color: -hsp-line transparent transparent transparent; -fx-padding: 6 4 6 4; }
+.zeile.lauf { -fx-background-color: -hsp-sel; }
+.zeile.live { -fx-background-color: -hsp-liveBg; }
+.zeile.aus .label { -fx-text-fill: -hsp-muted; }
+.ergebnis { -fx-font-weight: bold; -fx-text-fill: -hsp-navy; }
+.sieg-a { -fx-text-fill: -hsp-prim; -fx-font-weight: bold; }
+.sieg-b { -fx-text-fill: -hsp-red; -fx-font-weight: bold; }
+.stand { -fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: -hsp-prim; }
+.zaehler { -fx-font-size: 48px; -fx-font-weight: bold; -fx-text-fill: -hsp-navy; }
+.aufschlag { -fx-text-fill: -hsp-prim; -fx-font-size: 16px; }
+.ok-mark { -fx-background-color: -hsp-prim; -fx-text-fill: white; -fx-background-radius: 999; -fx-min-width: 18px; -fx-min-height: 18px;
+           -fx-alignment: center; -fx-font-size: 11px; -fx-font-weight: bold; }
+.warn-mark { -fx-background-color: #b7791f; -fx-text-fill: white; -fx-background-radius: 999; -fx-min-width: 18px; -fx-min-height: 18px;
+             -fx-alignment: center; -fx-font-size: 11px; -fx-font-weight: bold; }
+.tooltip { -fx-font-size: 12px; }

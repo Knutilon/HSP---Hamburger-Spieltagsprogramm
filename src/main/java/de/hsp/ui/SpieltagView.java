@@ -1,0 +1,788 @@
+/*
+ * HSP – Hamburger Spieltags-Programm
+ * Copyright 2026 by Richard Johan Frederich Michaelis, Hamburg, Germany
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * Dieses Programm ist freie Software unter der GNU Affero General
+ * Public License v3.0; Einzelheiten in der Datei LICENSE.
+ */
+package de.hsp.ui;
+
+import de.hsp.HspApp;
+import de.hsp.model.Mannschaft;
+import de.hsp.model.Spiel;
+import de.hsp.model.Spieler;
+import de.hsp.model.Spielsystem;
+import de.hsp.model.Spieltag;
+import de.hsp.report.Spielbericht;
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.MenuButton;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.Tooltip;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
+
+/** Ein geöffneter Spieltag mit den Unter-Reitern „Spiel“, „Aufstellung“ und „Live-Erfassung“. */
+public final class SpieltagView {
+    private final HspApp app;
+    private final Spieltag t;
+    private final BorderPane wurzel = new BorderPane();
+    private final Label titel = Ui.label("", "h1");
+    private final Label stand = Ui.fest("", "stand");
+    private final Label zustand = Ui.label("", "muted");
+    private final ToggleButton tabSpiel = new ToggleButton("Spiel");
+    private final ToggleButton tabAuf = new ToggleButton("Aufstellung");
+    private final ToggleButton tabLive = new ToggleButton("Live-Erfassung");
+    private final FlowPane aktionen = Ui.leiste();
+
+    // Aufstellung
+    private final VBox[] einzelBox = {new VBox(6), new VBox(6)};
+    private final VBox[] doppelBox = {new VBox(6), new VBox(6)};
+    private final VBox pruefBox = new VBox(6);
+    private final FlowPane startLeiste = Ui.leiste();
+
+    // Live-Erfassung
+    private final VBox zaehlerBox = new VBox(10);
+    private final VBox folgeBox = new VBox(0);
+    private Spiel aktiv;
+
+    public SpieltagView(HspApp app, Spieltag t) {
+        this.app = app;
+        this.t = t;
+    }
+
+    public Node wurzel() {
+        ToggleGroup g = new ToggleGroup();
+        Node seg = Ui.segmente(g, tabSpiel, tabAuf, tabLive);
+        Button zurueck = Ui.knopf("← Alle Spieltage", app::zeigeSpieltage);
+        VBox kopfText = new VBox(2, titel, zustand);
+        HBox.setHgrow(kopfText, Priority.ALWAYS);
+        kopfText.setMinWidth(0);
+        HBox kopfZeile = new HBox(16, kopfText, stand);
+        kopfZeile.setAlignment(Pos.CENTER_LEFT);
+        FlowPane oben = Ui.leiste(zurueck, seg, aktionen);
+        VBox kopf = new VBox(8, oben, kopfZeile);
+        kopf.setPadding(new Insets(14, 24, 6, 24));
+        wurzel.setTop(kopf);
+        g.selectedToggleProperty().addListener((o, a, n) -> zeige());
+        g.selectToggle(t.heim.meldung.isEmpty() && t.heim.name.isBlank() ? tabSpiel : t.gestartet ? tabLive : tabAuf);
+        aktualisiereKopf();
+        return wurzel;
+    }
+
+    private void zeige() {
+        if (tabSpiel.isSelected()) wurzel.setCenter(Ui.scroll(spiel()));
+        else if (tabAuf.isSelected()) wurzel.setCenter(Ui.scroll(aufstellung()));
+        else wurzel.setCenter(Ui.scroll(live()));
+    }
+
+    private void geaendert() {
+        app.geaendert(t);
+        aktualisiereKopf();
+    }
+
+    private void aktualisiereKopf() {
+        String h = t.heim.name.isBlank() ? "Heim" : t.heim.name;
+        String gName = t.gast.name.isBlank() ? "Gast" : t.gast.name;
+        titel.setText(h + " – " + gName);
+        int[] p = t.punkte();
+        int[] s = t.saetze();
+        int[] b = t.baelle();
+        stand.setText(p[0] + " : " + p[1]);
+        zustand.setText(Ui.joinNichtLeer(" · ", t.liga, t.spieltagNr.isBlank() ? "" : t.spieltagNr + ". Spieltag",
+                t.datum == null ? "" : t.datum.format(SpieltageView.DATUM) + (t.uhrzeit.isBlank() ? "" : ", " + t.uhrzeit + " Uhr"),
+                t.system().anzeige(), t.zustand(), "Sätze " + s[0] + " : " + s[1], "Bälle " + b[0] + " : " + b[1]));
+        aktionen.getChildren().setAll(Ui.knopf("Spielbericht (PDF)", this::bericht));
+        CheckBox liveCb = new CheckBox("Live übertragen");
+        liveCb.setSelected(t.live);
+        liveCb.setMinWidth(Region.USE_PREF_SIZE);
+        liveCb.selectedProperty().addListener((o, a, n) -> {
+            t.live = n;
+            if (!n) app.liveAus(t);
+            geaendert();
+        });
+        aktionen.getChildren().add(liveCb);
+        if (t.live) {
+            String link = app.liveLink(t);
+            if (link.isEmpty()) {
+                aktionen.getChildren().add(Ui.label("Adresse des Live-Servers im Reiter „Webserver“ eintragen.", "muted"));
+            } else {
+                aktionen.getChildren().add(Ui.knopf("Link kopieren", () -> app.kopiere(link)));
+            }
+        }
+    }
+
+    private void bericht() {
+        FileChooser fc = new FileChooser();
+        fc.setTitle("Spielbericht speichern");
+        String name = ("Spielbericht " + t.heim.name + " - " + t.gast.name).replaceAll("[\\\\/:*?\"<>|]", "").strip();
+        fc.setInitialFileName(name + ".pdf");
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("PDF", "*.pdf"));
+        File f = fc.showSaveDialog(app.stage());
+        if (f == null) return;
+        try {
+            Spielbericht.schreibe(t, app.einstellung("ausrichter.name", ""), app.logo(), f.toPath());
+            app.meldung("Spielbericht gespeichert: " + f.getAbsolutePath());
+            app.getHostServices().showDocument(f.toURI().toString());
+        } catch (IOException | RuntimeException e) {
+            app.fehler("Der Spielbericht konnte nicht gespeichert werden: " + e.getMessage());
+        }
+    }
+
+    // =====================================================================================
+    // Unter-Reiter „Spiel“
+    // =====================================================================================
+
+    private TextField feld(String wert, String prompt, java.util.function.Consumer<String> setze) {
+        TextField f = new TextField(wert);
+        f.setPromptText(prompt);
+        f.textProperty().addListener((o, a, n) -> {
+            setze.accept(n.strip());
+            geaendert();
+        });
+        return f;
+    }
+
+    private Node spiel() {
+        GridPane g = new GridPane();
+        g.setHgap(12);
+        g.setVgap(10);
+        ColumnConstraints c0 = new ColumnConstraints();
+        c0.setMinWidth(Region.USE_PREF_SIZE);
+        ColumnConstraints c1 = new ColumnConstraints();
+        c1.setHgrow(Priority.ALWAYS);
+        c1.setMinWidth(150);
+        g.getColumnConstraints().addAll(c0, c1);
+        int r = 0;
+        g.addRow(r++, Ui.fest("Liga / Staffel"), feld(t.liga, "z. B. Bezirksliga Herren", v -> t.liga = v));
+        g.addRow(r++, Ui.fest("Spieltag"), feld(t.spieltagNr, "z. B. 7", v -> t.spieltagNr = v));
+        DatePicker dp = new DatePicker(t.datum);
+        dp.setPromptText("TT.MM.JJJJ");
+        dp.valueProperty().addListener((o, a, n) -> {
+            t.datum = n;
+            geaendert();
+        });
+        g.addRow(r++, Ui.fest("Datum"), dp);
+        g.addRow(r++, Ui.fest("Beginn"), feld(t.uhrzeit, "z. B. 14:00", v -> t.uhrzeit = v));
+        g.addRow(r++, Ui.fest("Spielort"), feld(t.spielort, "Halle und Anschrift", v -> t.spielort = v));
+        g.addRow(r++, Ui.fest("Spielnummer"), feld(t.spielnummer, "falls vorhanden", v -> t.spielnummer = v));
+        g.addRow(r++, Ui.fest("Heim (A)"), feld(t.heim.name, "Mannschaft des Gastgebers", v -> t.heim.name = v));
+        g.addRow(r++, Ui.fest("Gast (B)"), feld(t.gast.name, "Gastmannschaft", v -> t.gast.name = v));
+
+        ComboBox<Spielsystem> sys = new ComboBox<>();
+        sys.getItems().addAll(Spielsystem.values());
+        sys.setValue(t.system());
+        sys.setMaxWidth(Double.MAX_VALUE);
+        Label beschr = Ui.label(t.system().beschreibung(), "muted");
+        sys.valueProperty().addListener((o, a, n) -> {
+            if (n == null || n == t.system()) return;
+            if (!t.setzeSystem(n)) {
+                app.fehler("Das Spielsystem lässt sich nicht mehr ändern, weil schon Ergebnisse erfasst sind.");
+                sys.setValue(a);
+                return;
+            }
+            beschr.setText(n.beschreibung());
+            geaendert();
+        });
+        g.addRow(r++, Ui.fest("Spielsystem"), new VBox(4, sys, beschr));
+        TextArea bem = new TextArea(t.bemerkung);
+        bem.setPrefRowCount(3);
+        bem.setWrapText(true);
+        bem.setPromptText("Erscheint unter „Bemerkungen“ im Spielbericht");
+        bem.textProperty().addListener((o, a, n) -> {
+            t.bemerkung = n;
+            app.geaendert(t);
+        });
+        g.addRow(r, Ui.fest("Bemerkung"), bem);
+        VBox v = new VBox(14, Ui.karte(g),
+                Ui.leiste(Ui.knopf("Weiter zur Aufstellung", () -> tabAuf.setSelected(true), "prim")));
+        v.setPadding(new Insets(6, 24, 24, 24));
+        return v;
+    }
+
+    // =====================================================================================
+    // Unter-Reiter „Aufstellung“
+    // =====================================================================================
+
+    private Node aufstellung() {
+        VBox heim = team(true);
+        VBox gast = team(false);
+        // nebeneinander, bei schmalem Fenster untereinander
+        FlowPane teams = new FlowPane(16, 16, heim, gast);
+        teams.setPrefWrapLength(900);
+        heim.setPrefWidth(510);
+        gast.setPrefWidth(510);
+        heim.setMinWidth(480);
+        gast.setMinWidth(480);
+        aktualisiereAufstellung();
+        VBox pr = Ui.karte(Ui.label("Regelprüfung", "h2"), pruefBox);
+        VBox v = new VBox(14, startLeiste, teams, pr);
+        v.setPadding(new Insets(6, 24, 24, 24));
+        return v;
+    }
+
+    private VBox team(boolean heim) {
+        Mannschaft m = t.mannschaft(heim);
+        String n = m.name.isBlank() ? (heim ? "Heim" : "Gast") : m.name;
+        VBox meldung = new VBox(6);
+        Runnable[] fuelle = new Runnable[1];
+        fuelle[0] = () -> {
+            meldung.getChildren().clear();
+            List<Spieler> sortiert = new ArrayList<>(m.meldung);
+            for (Spieler s : sortiert) meldung.getChildren().add(spielerZeile(heim, m, s, fuelle[0]));
+        };
+        fuelle[0].run();
+        Button neu = Ui.knopf("Spieler hinzufügen", () -> {
+            long stamm = m.meldung.stream().filter(s -> !s.ersatz).count();
+            m.neuerSpieler("", "1." + (stamm + 1), false);
+            fuelle[0].run();
+            geaendert();
+            aktualisiereAufstellung();
+        });
+        neu.setDisable(t.einzelGesperrt() && m.einzel(t.system(), heim).size() >= t.system().spieler(heim));
+        VBox k = Ui.karte(
+                Ui.zeile(8, Ui.label(n, "h2"), Ui.fueller(), Ui.fest(heim ? "Heim · A" : "Gast · B", "muted")),
+                Ui.label("Mannschaftsmeldung – Name, Rang laut Meldung (z. B. 1.3), Ersatz, anwesend", "h3"),
+                meldung, Ui.leiste(neu),
+                Ui.label(t.system().freieReihenfolge() ? "Einzel – Reihenfolge frei (mit ↑ ↓ ändern)"
+                        : "Einzel – Reihenfolge der Mannschaftsmeldung (HSP sortiert, Ersatz an letzter Stelle)", "h3"),
+                einzelBox[heim ? 0 : 1],
+                Ui.label(t.system().platzziffer() ? "Doppel – Doppel 1 frei, Doppel 2 und 3 nach Platzziffer (PZ)" : "Doppel – Zusammensetzung frei", "h3"),
+                doppelBox[heim ? 0 : 1]);
+        return k;
+    }
+
+    private Node spielerZeile(boolean heim, Mannschaft m, Spieler s, Runnable neuAufbauen) {
+        boolean gesperrt = t.einzelGesperrt();
+        CheckBox auf = new CheckBox();
+        auf.setSelected(s.aufgestellt);
+        auf.setTooltip(new Tooltip("Aufgestellt"));
+        auf.selectedProperty().addListener((o, a, n) -> {
+            s.aufgestellt = n;
+            geaendert();
+            aktualisiereAufstellung();
+        });
+        if (gesperrt) {
+            int anz = m.einzel(t.system(), heim).size();
+            boolean nachbesetzen = !s.aufgestellt && anz < t.system().spieler(heim) && t.positionNachbesetzbar(heim, anz + 1);
+            auf.setDisable(!nachbesetzen);
+        }
+        TextField name = new TextField(s.name);
+        name.setPromptText("Nachname, Vorname");
+        HBox.setHgrow(name, Priority.ALWAYS);
+        name.setMinWidth(170);
+        name.textProperty().addListener((o, a, n) -> {
+            s.name = n.strip();
+            geaendert();
+            aktualisiereAufstellung();
+        });
+        TextField rang = new TextField(s.rang);
+        rang.setPromptText("Rang");
+        rang.setPrefColumnCount(3);
+        rang.setMinWidth(58);
+        rang.setMaxWidth(70);
+        rang.textProperty().addListener((o, a, n) -> {
+            s.rang = n.strip();
+            geaendert();
+            aktualisiereAufstellung();
+        });
+        CheckBox ersatz = new CheckBox("Ersatz");
+        ersatz.setSelected(s.ersatz);
+        ersatz.setMinWidth(Region.USE_PREF_SIZE);
+        ersatz.selectedProperty().addListener((o, a, n) -> {
+            s.ersatz = n;
+            geaendert();
+            aktualisiereAufstellung();
+        });
+        CheckBox da = new CheckBox("anwesend");
+        da.setSelected(s.anwesend);
+        da.setMinWidth(Region.USE_PREF_SIZE);
+        da.selectedProperty().addListener((o, a, n) -> {
+            s.anwesend = n;
+            geaendert();
+            aktualisiereAufstellung();
+        });
+        Button weg = Ui.knopf("×", () -> {
+            m.meldung.remove(s);
+            m.doppel.forEach(d -> {
+                if (d[0] == s.id) d[0] = 0;
+                if (d[1] == s.id) d[1] = 0;
+            });
+            m.freieFolge.remove((Integer) s.id);
+            neuAufbauen.run();
+            geaendert();
+            aktualisiereAufstellung();
+        });
+        weg.setTooltip(new Tooltip("Spieler aus der Meldung entfernen"));
+        if (gesperrt && s.aufgestellt) {
+            name.setDisable(true);
+            rang.setDisable(true);
+            ersatz.setDisable(true);
+            weg.setDisable(true);
+        }
+        HBox h = Ui.zeile(8, auf, name, rang, ersatz, da, weg);
+        return h;
+    }
+
+    private void aktualisiereAufstellung() {
+        Spielsystem sys = t.system();
+        for (int k = 0; k < 2; k++) {
+            boolean heim = k == 0;
+            Mannschaft m = t.mannschaft(heim);
+            // Einzel
+            VBox e = einzelBox[k];
+            e.getChildren().clear();
+            List<Spieler> l = m.einzel(sys, heim);
+            for (int i = 0; i < sys.spieler(heim); i++) {
+                Spieler s = i < l.size() ? l.get(i) : null;
+                Label b = Ui.fest((heim ? "A" : "B") + (i + 1), "badge", heim ? "x" : "gast");
+                Label nm = s == null ? Ui.label("nicht besetzt", "muted")
+                        : Ui.label(s.name + "  ·  " + (s.ersatz ? "Ersatz " : "Meldung ") + s.rang + (s.anwesend ? "" : "  ·  noch nicht anwesend"));
+                HBox z = Ui.zeile(8, b, nm);
+                HBox.setHgrow(nm, Priority.ALWAYS);
+                if (s != null && sys.freieReihenfolge() && !t.einzelGesperrt()) {
+                    final int pos = i;
+                    Button hoch = Ui.knopf("↑", () -> verschiebe(m, heim, pos, -1));
+                    hoch.setTooltip(new Tooltip("Nach oben"));
+                    hoch.setDisable(i == 0);
+                    Button runter = Ui.knopf("↓", () -> verschiebe(m, heim, pos, 1));
+                    runter.setTooltip(new Tooltip("Nach unten"));
+                    runter.setDisable(i == l.size() - 1);
+                    z.getChildren().addAll(hoch, runter);
+                }
+                e.getChildren().add(z);
+            }
+            // Doppel
+            VBox d = doppelBox[k];
+            d.getChildren().clear();
+            int n = sys.anzahlDoppel();
+            while (m.doppel.size() < n) m.doppel.add(new int[2]);
+            if (m.doppelAbgegeben && !t.doppelAufgedeckt) {
+                VBox verdeckt = new VBox(6, Ui.label("Doppelaufstellung verdeckt abgegeben", "h2"),
+                        Ui.label("Die Doppel werden erst gezeigt, wenn beide Mannschaften abgegeben haben und „Beide aufdecken“ gedrückt ist.", "muted"),
+                        Ui.leiste(Ui.knopf("Doppel ändern", () -> {
+                            m.doppelAbgegeben = false;
+                            geaendert();
+                            aktualisiereAufstellung();
+                        })));
+                verdeckt.getStyleClass().add("note");
+                d.getChildren().add(verdeckt);
+            } else {
+                List<Spieler> wahl = new ArrayList<>(sys.platzziffer() ? l : m.meldung.stream()
+                        .filter(s -> s.aufgestellt && !s.name.isBlank()).sorted(Mannschaft.MELDUNG).toList());
+                for (int i = 0; i < n; i++) d.getChildren().add(doppelZeile(m, heim, i, wahl));
+                List<int[]> folge = m.doppelInFolge(sys, heim);
+                StringBuilder f = new StringBuilder();
+                for (int i = 0; i < folge.size(); i++) {
+                    if (f.length() > 0) f.append(" · ");
+                    f.append("D").append(i + 1).append(": ").append(folge.get(i) == null ? "frei" : m.doppelName(folge.get(i)));
+                }
+                d.getChildren().add(Ui.label("Spielreihenfolge: " + f, "muted"));
+                if (!t.doppelAufgedeckt && !t.doppelGesperrt()) {
+                    d.getChildren().add(Ui.leiste(Ui.knopf("Doppel verdeckt abgeben", () -> {
+                        m.doppelAbgegeben = true;
+                        geaendert();
+                        aktualisiereAufstellung();
+                    })));
+                }
+            }
+        }
+        // Prüfung
+        pruefBox.getChildren().clear();
+        for (Spieltag.Pruefung p : t.pruefe()) {
+            Label l = Ui.label(p.text());
+            HBox.setHgrow(l, Priority.ALWAYS);
+            HBox z = Ui.zeile(8, Ui.pruefMarke(p.ok()), l);
+            z.setAlignment(Pos.TOP_LEFT);
+            pruefBox.getChildren().add(z);
+        }
+        // Start und Aufdecken
+        startLeiste.getChildren().clear();
+        boolean mind = t.heim.einzel(sys, true).size() >= sys.mindeststaerke() && t.gast.einzel(sys, false).size() >= sys.mindeststaerke();
+        if (!t.doppelAufgedeckt) {
+            Button auf = Ui.knopf("Beide aufdecken", () -> {
+                t.doppelAufgedeckt = true;
+                geaendert();
+                aktualisiereAufstellung();
+            });
+            auf.setDisable(!(t.heim.doppelAbgegeben && t.gast.doppelAbgegeben));
+            startLeiste.getChildren().add(auf);
+        } else {
+            startLeiste.getChildren().add(Ui.fest("Doppel aufgedeckt", "chip", "lauf"));
+        }
+        if (!t.gestartet) {
+            Button start = Ui.knopf("Spieltag starten", () -> {
+                t.gestartet = true;
+                geaendert();
+                tabLive.setSelected(true);
+            }, "prim");
+            start.setDisable(!mind);
+            startLeiste.getChildren().add(start);
+            if (!mind) startLeiste.getChildren().add(Ui.label("Start ab Mindeststärke (" + sys.mindeststaerke() + " Spieler je Mannschaft).", "muted"));
+        } else {
+            startLeiste.getChildren().add(Ui.fest("Spieltag gestartet", "chip", "lauf"));
+            startLeiste.getChildren().add(Ui.knopf("Zur Live-Erfassung", () -> tabLive.setSelected(true), "prim"));
+        }
+    }
+
+    private void verschiebe(Mannschaft m, boolean heim, int pos, int richtung) {
+        List<Spieler> l = m.einzel(t.system(), heim);
+        List<Integer> ids = new ArrayList<>();
+        for (Spieler s : l) ids.add(s.id);
+        int ziel = pos + richtung;
+        if (ziel < 0 || ziel >= ids.size()) return;
+        Integer x = ids.get(pos);
+        ids.set(pos, ids.get(ziel));
+        ids.set(ziel, x);
+        m.freieFolge.clear();
+        m.freieFolge.addAll(ids);
+        geaendert();
+        aktualisiereAufstellung();
+    }
+
+    private Node doppelZeile(Mannschaft m, boolean heim, int i, List<Spieler> wahl) {
+        int[] d = m.doppel.get(i);
+        ComboBox<Spieler> a = spielerWahl(wahl, m.spieler(d[0]));
+        ComboBox<Spieler> b = spielerWahl(wahl, m.spieler(d[1]));
+        Label pz = Ui.fest("", "muted");
+        Runnable setze = () -> {
+            d[0] = a.getValue() == null ? 0 : a.getValue().id;
+            d[1] = b.getValue() == null ? 0 : b.getValue().id;
+            geaendert();
+            aktualisiereAufstellung();
+        };
+        a.setOnAction(e -> setze.run());
+        b.setOnAction(e -> setze.run());
+        boolean gesperrt = t.doppelGesperrt();
+        a.setDisable(gesperrt);
+        b.setDisable(gesperrt);
+        if (t.system().platzziffer()) {
+            int p = m.platzziffer(t.system(), heim, d);
+            pz.setText(p == 0 ? "PZ –" : "PZ " + p);
+        }
+        HBox.setHgrow(a, Priority.ALWAYS);
+        HBox.setHgrow(b, Priority.ALWAYS);
+        return Ui.zeile(8, Ui.fest("Doppel " + (i + 1), "h3"), a, Ui.fest("/"), b, pz);
+    }
+
+    private ComboBox<Spieler> spielerWahl(List<Spieler> wahl, Spieler wert) {
+        ComboBox<Spieler> c = new ComboBox<>();
+        c.getItems().add(null);
+        c.getItems().addAll(wahl);
+        if (wert != null && !wahl.contains(wert)) c.getItems().add(wert);
+        c.setValue(wert);
+        c.setMaxWidth(Double.MAX_VALUE);
+        c.setMinWidth(120);
+        c.setPromptText("frei");
+        javafx.util.Callback<javafx.scene.control.ListView<Spieler>, ListCell<Spieler>> f = lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(Spieler s, boolean leer) {
+                super.updateItem(s, leer);
+                setText(leer ? null : s == null ? "frei" : s.kurz());
+            }
+        };
+        c.setCellFactory(f);
+        c.setButtonCell(f.call(null));
+        return c;
+    }
+
+    // =====================================================================================
+    // Unter-Reiter „Live-Erfassung“
+    // =====================================================================================
+
+    private Node live() {
+        fuelleFolge();
+        fuelleZaehler();
+        Label hilfe = Ui.label("Sätze eingeben als „11:7“ oder kurz „7“ (Heim gewinnt 11:7) bzw. „-7“ (Gast gewinnt 7:11). "
+                + "„Weiteres“ › „läuft“ markiert ein begonnenes Spiel, „Punkt für Punkt“ öffnet den Zähler – jeder Punkt geht sofort an die Live-Seite.", "muted");
+        VBox v = new VBox(14, zaehlerBox, Ui.karte(Ui.label("Spielfolge", "h2"), hilfe, folgeBox));
+        v.setPadding(new Insets(6, 24, 24, 24));
+        if (!t.gestartet) {
+            VBox n = new VBox(6, Ui.label("Der Spieltag ist noch nicht gestartet.", "h2"),
+                    Ui.label("Ergebnisse lassen sich trotzdem eintragen. Mit „Spieltag starten“ (Unter-Reiter „Aufstellung“) "
+                            + "werden unbesetzte Plätze kampflos gewertet."),
+                    Ui.leiste(Ui.knopf("Zur Aufstellung", () -> tabAuf.setSelected(true))));
+            n.getStyleClass().add("note");
+            v.getChildren().add(0, n);
+        }
+        return v;
+    }
+
+    private void fuelleFolge() {
+        folgeBox.getChildren().clear();
+        GridPane g = new GridPane();
+        g.setHgap(8);
+        g.setVgap(0);
+        String[] kopf = {"Nr.", "Paarung", "Heim", "Gast", "1.", "2.", "3.", "4.", "5.", "Ergebnis", "Tisch", ""};
+        for (int i = 0; i < kopf.length; i++) g.add(Ui.fest(kopf[i], "h3"), i, 0);
+        int r = 1;
+        int sieg = t.system().siegpunkte();
+        for (Spiel s : t.spiele) {
+            boolean aus = t.nichtAusgetragen(s);
+            List<Node> zellen = new ArrayList<>();
+            zellen.add(Ui.fest(String.valueOf(s.nr), "muted"));
+            zellen.add(Ui.fest(s.paarung.code(), "ergebnis"));
+            String nh = t.name(s, true);
+            String ng = t.name(s, false);
+            zellen.add(Ui.fest(nh.isEmpty() ? "–" : nh));
+            zellen.add(Ui.fest(ng.isEmpty() ? "–" : ng));
+            if (aus) {
+                Label l = Ui.fest("nicht ausgetragen (Spielende nach dem " + sieg + ". Punkt)", "muted");
+                g.add(zellen.get(0), 0, r);
+                g.add(zellen.get(1), 1, r);
+                g.add(zellen.get(2), 2, r);
+                g.add(zellen.get(3), 3, r);
+                g.add(l, 4, r, 8, 1);
+                r++;
+                continue;
+            }
+            char w = t.sieger(s);
+            boolean kl = w != 0 && t.kampflosGewertet(s);
+            List<TextField> felder = new ArrayList<>();
+            for (int k = 0; k < 5; k++) {
+                TextField f = new TextField(k < s.saetze.size() ? s.saetze.get(k)[0] + ":" + s.saetze.get(k)[1] : "");
+                f.setPrefWidth(52);
+                f.setMinWidth(52);
+                f.getStyleClass().add("satz");
+                f.setDisable(s.live() || kl);
+                felder.add(f);
+                zellen.add(kl ? null : f);
+            }
+            if (kl) g.add(Ui.fest("kampflos", "muted"), 4, r, 5, 1);
+            for (TextField f : felder) {
+                f.focusedProperty().addListener((o, a, n) -> {
+                    if (!n) uebernimmSaetze(s, felder);
+                });
+                f.setOnAction(e -> uebernimmSaetze(s, felder));
+            }
+            Label erg = Ui.fest(w == 0 ? (s.live() ? "live · " + s.laufend[0] + ":" + s.laufend[1] : s.begonnen ? "läuft" : "")
+                    : (kl ? (w == 'A' ? "3:0" : "0:3") : s.saetzeA() + ":" + s.saetzeB()),
+                    w == 'A' ? "sieg-a" : w == 'B' ? "sieg-b" : "muted");
+            zellen.add(erg);
+            TextField tisch = new TextField(s.tisch);
+            tisch.setPrefWidth(44);
+            tisch.setMinWidth(44);
+            tisch.textProperty().addListener((o, a, n) -> {
+                s.tisch = n.strip();
+                app.geaendert(t);
+            });
+            zellen.add(tisch);
+            javafx.scene.control.CheckMenuItem laeuft = new javafx.scene.control.CheckMenuItem("läuft (am Tisch begonnen)");
+            laeuft.setSelected(s.begonnen && w == 0);
+            laeuft.setDisable(w != 0 || s.live());
+            laeuft.setOnAction(e -> {
+                s.begonnen = laeuft.isSelected();
+                geaendert();
+                fuelleFolge();
+            });
+            Button pfp = Ui.knopf("Punkt für Punkt", () -> {
+                aktiv = s;
+                fuelleZaehler();
+                fuelleFolge();
+            });
+            pfp.setDisable(w != 0 || t.frei(s, true) || t.frei(s, false));
+            MenuButton mehr = new MenuButton("Weiteres");
+            mehr.setMinWidth(Region.USE_PREF_SIZE);
+            MenuItem kh = new MenuItem("Heim gewinnt kampflos");
+            kh.setOnAction(e -> kampflos(s, 'A'));
+            MenuItem kg = new MenuItem("Gast gewinnt kampflos");
+            kg.setOnAction(e -> kampflos(s, 'B'));
+            MenuItem zu = new MenuItem("Ergebnis löschen");
+            zu.setOnAction(e -> {
+                if (app.frage("Ergebnis löschen?", "Spiel " + s.nr + " (" + s.paarung.code() + "): alle Sätze und Punkte werden gelöscht.", "Löschen")) {
+                    s.zuruecksetzen();
+                    if (aktiv == s) aktiv = null;
+                    geaendert();
+                    fuelleZaehler();
+                    fuelleFolge();
+                }
+            });
+            mehr.getItems().addAll(laeuft, new javafx.scene.control.SeparatorMenuItem(), kh, kg, zu);
+            pfp.setVisible(w == 0);
+            zellen.add(Ui.zeile(6, pfp, mehr));
+            for (int i = 0; i < zellen.size(); i++) if (zellen.get(i) != null) g.add(zellen.get(i), i, r);
+            HBox hintergrund = new HBox();
+            hintergrund.getStyleClass().add("zeile");
+            if (s.live()) hintergrund.getStyleClass().add("live");
+            else if (s.begonnen && w == 0) hintergrund.getStyleClass().add("lauf");
+            g.add(hintergrund, 0, r, zellen.size(), 1);
+            hintergrund.toBack();
+            GridPane.setMargin(zellen.get(0), new Insets(5, 0, 5, 6));
+            r++;
+        }
+        javafx.scene.control.ScrollPane quer = new javafx.scene.control.ScrollPane(g);
+        quer.setVbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.NEVER);
+        quer.setHbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        quer.setFitToHeight(true);
+        quer.minViewportHeightProperty().bind(g.heightProperty());
+        quer.setMinWidth(0);
+        folgeBox.getChildren().add(quer);
+    }
+
+    private void kampflos(Spiel s, char seite) {
+        s.zuruecksetzen();
+        s.kampflos = seite;
+        if (aktiv == s) aktiv = null;
+        geaendert();
+        fuelleZaehler();
+        fuelleFolge();
+    }
+
+    private void uebernimmSaetze(Spiel s, List<TextField> felder) {
+        if (s.live()) return;
+        List<int[]> neu = new ArrayList<>();
+        boolean fehler = false;
+        for (TextField f : felder) {
+            f.getStyleClass().remove("falsch");
+            String x = f.getText().strip();
+            if (x.isEmpty()) continue;
+            int[] v = Spiel.leseSatz(x);
+            if (v == null) {
+                f.getStyleClass().add("falsch");
+                fehler = true;
+            } else {
+                neu.add(v);
+            }
+        }
+        if (fehler) {
+            app.meldung("Ungültiger Satz – erlaubt sind z. B. 11:7, 12:10, 7 oder -7.");
+            return;
+        }
+        // nicht mehr als zum Sieg nötig
+        int a = 0;
+        int b = 0;
+        List<int[]> gueltig = new ArrayList<>();
+        for (int[] v : neu) {
+            if (a == 3 || b == 3) break;
+            gueltig.add(v);
+            if (v[0] > v[1]) a++; else b++;
+        }
+        if (gleich(gueltig, s.saetze)) return;
+        s.saetze.clear();
+        s.saetze.addAll(gueltig);
+        if (!gueltig.isEmpty()) s.begonnen = true;
+        s.kampflos = 0;
+        geaendert();
+        javafx.application.Platform.runLater(this::fuelleFolge);
+    }
+
+    private static boolean gleich(List<int[]> x, List<int[]> y) {
+        if (x.size() != y.size()) return false;
+        for (int i = 0; i < x.size(); i++) if (x.get(i)[0] != y.get(i)[0] || x.get(i)[1] != y.get(i)[1]) return false;
+        return true;
+    }
+
+    private void fuelleZaehler() {
+        zaehlerBox.getChildren().clear();
+        Spiel s = aktiv;
+        if (s == null || t.sieger(s) != 0 && !s.live()) {
+            aktiv = null;
+            return;
+        }
+        if (s.laufend == null && s.siegerNachSaetzen() == 0) {
+            s.laufend = new int[2];
+            s.begonnen = true;
+            geaendert();
+        }
+        String na = t.name(s, true);
+        String nb = t.name(s, false);
+        Label kopf = Ui.label("Spiel " + s.nr + " · " + s.paarung.code() + " · " + na + " – " + nb
+                + (s.tisch.isBlank() ? "" : " · Tisch " + s.tisch), "h2");
+        Label saetze = Ui.label(s.saetze.isEmpty() ? "Satz 1" : "Sätze " + s.saetzeText() + " · Satz " + (s.saetze.size() + 1), "muted");
+        char auf = s.aufschlag();
+        Label pa = Ui.fest(s.laufend == null ? "–" : String.valueOf(s.laufend[0]), "zaehler");
+        Label pb = Ui.fest(s.laufend == null ? "–" : String.valueOf(s.laufend[1]), "zaehler");
+        Label aa = Ui.fest(auf == 'A' ? "● Aufschlag" : " ", "aufschlag");
+        Label ab = Ui.fest(auf == 'B' ? "● Aufschlag" : " ", "aufschlag");
+        Button plusA = Ui.knopf("+1 " + na, () -> punkt(s, 'A'), "prim", "gross");
+        Button plusB = Ui.knopf("+1 " + nb, () -> punkt(s, 'B'), "prim", "gross");
+        VBox seiteA = new VBox(6, Ui.label(na, "h2"), pa, aa, plusA);
+        VBox seiteB = new VBox(6, Ui.label(nb, "h2"), pb, ab, plusB);
+        seiteA.setAlignment(Pos.CENTER);
+        seiteB.setAlignment(Pos.CENTER);
+        FlowPane seiten = new FlowPane(40, 12, seiteA, Ui.fest(":", "zaehler"), seiteB);
+        seiten.setAlignment(Pos.CENTER);
+
+        ToggleGroup g = new ToggleGroup();
+        ToggleButton ea = new ToggleButton(na);
+        ToggleButton eb = new ToggleButton(nb);
+        HBox seg = Ui.segmente(g, ea, eb);
+        if (s.ersterAufschlag == 'A') g.selectToggle(ea);
+        else if (s.ersterAufschlag == 'B') g.selectToggle(eb);
+        boolean festgelegt = s.laufend != null && s.laufend[0] + s.laufend[1] > 0;
+        ea.setDisable(festgelegt);
+        eb.setDisable(festgelegt);
+        g.selectedToggleProperty().addListener((o, a, n) -> {
+            if (n == null) return;
+            s.ersterAufschlag = n == ea ? 'A' : 'B';
+            geaendert();
+            fuelleZaehler();
+        });
+        Label aufHinweis = Ui.label(festgelegt ? "festgelegt mit dem ersten Punkt" : "wird mit dem ersten Punkt festgelegt", "muted");
+
+        int satz = s.saetze.size() + 1;
+        Button ausA = Ui.knopf(s.auszeitA > 0 ? "Auszeit " + na + " genommen (Satz " + s.auszeitA + ")" : "Auszeit " + na, () -> {
+            s.auszeitA = satz;
+            geaendert();
+            fuelleZaehler();
+        });
+        ausA.setDisable(s.auszeitA > 0);
+        Button ausB = Ui.knopf(s.auszeitB > 0 ? "Auszeit " + nb + " genommen (Satz " + s.auszeitB + ")" : "Auszeit " + nb, () -> {
+            s.auszeitB = satz;
+            geaendert();
+            fuelleZaehler();
+        });
+        ausB.setDisable(s.auszeitB > 0);
+        Button zurueck = Ui.knopf("Letzten Punkt zurück", () -> {
+            s.punktZurueck();
+            geaendert();
+            fuelleZaehler();
+            fuelleFolge();
+        });
+        Button schliessen = Ui.knopf("Zähler schließen", () -> {
+            if (s.laufend != null && s.laufend[0] + s.laufend[1] == 0) s.laufend = null;
+            aktiv = null;
+            geaendert();
+            fuelleZaehler();
+            fuelleFolge();
+        });
+        VBox k = Ui.karte(Ui.zeile(8, Ui.fest("● live", "chip", "live"), kopf), saetze, seiten,
+                Ui.leiste(Ui.fest("Erster Aufschlag im Satz:"), seg, aufHinweis),
+                Ui.leiste(ausA, ausB, zurueck, schliessen));
+        zaehlerBox.getChildren().add(k);
+    }
+
+    private void punkt(Spiel s, char seite) {
+        s.punkt(seite);
+        geaendert();
+        if (s.siegerNachSaetzen() != 0) {
+            aktiv = null;
+            app.meldung("Spiel " + s.nr + " beendet: " + s.saetzeA() + ":" + s.saetzeB() + " (" + s.saetzeText() + ").");
+        }
+        fuelleZaehler();
+        fuelleFolge();
+    }
+}

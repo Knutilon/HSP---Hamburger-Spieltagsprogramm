@@ -1,0 +1,11 @@
+/* HSP – dunkle Darstellung · SPDX-License-Identifier: AGPL-3.0-or-later */
+.root {
+    -hsp-bg: #15191e; -hsp-card: #1f252c; -hsp-line: #3a424c; -hsp-text: #e3e8ec; -hsp-navy: #f3f5f7; -hsp-muted: #a3adb8;
+    -hsp-prim: #187250; -hsp-pill: #262d35; -hsp-pillB: #46505b; -hsp-field: #2a3139; -hsp-sel: #1f3d33; -hsp-selT: #8fe3c2;
+    -hsp-tq: #3f9b74; -hsp-tqT: #ffffff; -hsp-chip: #2f3740; -hsp-chipT: #d5dbe1; -hsp-red: #ff8a80; -hsp-liveBg: #3a1f1f;
+    -hsp-note: #2b2414; -hsp-noteB: #5c4a1f; -hsp-noteT: #ffd98a; -hsp-row: #242b33;
+}
+.card { -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 14, 0, 0, 2); }
+.brand { -fx-text-fill: #5fd3a8; }
+.stand { -fx-text-fill: #5fd3a8; }
+.sieg-a { -fx-text-fill: #5fd3a8; }

@@ -1,6 +1,28 @@
 # ZWISCHENSTAND – HSP
 
-## Feature-Sammlung (übernommen aus HTS ZWISCHENSTAND.md, Punkt 4, Stand 11.12.2026)
+Stand 11.12.2026: Version 0.1.0 (erste Version).
+
+Bauen (Sitzung): `/home/claude/work/hsp-build.sh` (kompiliert gegen fat-linux, Tests mit JUnit-Ersatz),
+Pakete: `/home/claude/work/hsp-pack.sh x.y.z` (JREs aus den HTS-Paketvorlagen /home/claude/rel112),
+Version an drei Stellen: HspApp.VERSION, pom.xml, /home/claude/work/hsp-manifest.txt. Screenshots:
+/home/claude/work/hspshot/run.sh <Breite> <Höhe> l|d (Demo-Spieltag, Ausgabe in out/).
+Release-Link: `python3 -I /home/claude/work/relurl-hsp.py x.y.z`.
+
+## Umgesetzt in 0.1.0
+
+Programmgerüst (Reiter Spieltag/Webserver/Ausrichter/Programm, hell/dunkel), Spieltage-Liste mit Suche, Unter-Reiter
+Spiel/Aufstellung/Live-Erfassung; alle Spielsysteme mit Spielfolge (DTTB-WO E 6 bzw. Spielformulare), Spielende,
+Unentschieden; Aufstellungsregeln (Ergänzung 5: Meldungsreihenfolge, Ersatz hinten, anwesend, Platzziffer,
+zu wenige Doppel, kein Spieler in zwei Doppeln, verdeckte Abgabe/Aufdecken, Sperren, Mindeststärke, Regelprüfung);
+Live-Erfassung Satzergebnis und Punkt für Punkt (Aufschlag, Auszeit, Punkt zurück), kampflos, nicht ausgetragen;
+Spielbericht-PDF (einheitliches A4-Layout); Live-Übertragung PUT/DELETE /api/spieltage/<ID> mit Nachholen von
+Löschungen (#1, nur Direktlink, keine Liste). Tests: 15 (Modell, Zufall 2000 Spieltage, PDF, Live mit Testserver).
+
+## Feature-Sammlung für 0.2.0 (übernommen aus HTS ZWISCHENSTAND.md, Punkt 4, Stand 11.12.2026)
+
+OFFEN aus Punkt 1: Spielbericht genau nach den drei Spielformularen (HTTV hoch, Braunschweiger quer mit vier Spalten,
+Bundessystem quer; Ergänzung 3) – 0.1.0 hat ein gemeinsames Layout. Live-Übertragung erst nutzbar, wenn der
+HTS-Live-Server die Seite „Mannschaftsspieltag“ hat (HTS #223).
 
 1. LIVE-SERVER: SEITE „MANNSCHAFTSSPIELTAG“ FÜR HSP (Issue #223, Nutzer 11.12.2026; Design-Canvas
    https://claude.ai/artifact/Y6NZcjhSrzbAiMFf9Agxtz – vom Nutzer 11.12.2026 gutgeheißen): Seite nur per Direktlink (nicht erratbare
@@ -9,8 +31,7 @@
    Das Programm HSP (Hamburger Spieltags-Programm: Reiter Spieltag, Webserver, Ausrichter, Programm; Spielsysteme
    6er Paarkreuz, 4er Bundessystem und Werner-Scheffler, 3er Braunschweiger (4 Varianten) und mod. Swaythling-Cup,
    2er Corbillon-Cup; Aufstellung 2–6 Spieler + Doppel; Live-Erfassung mit Synchronisation) kommt in ein EIGENES
-   Git-Projekt – Anlegen des Repositorys wurde von einer automatischen Sicherheitsprüfung blockiert, wartet auf
-   ausdrückliche Bestätigung des Nutzers (Name: Hamburger-Spieltags-Programm---HSP, öffentlich wie HTS).
+   Git-Projekt (https://github.com/Knutilon/HSP---Hamburger-Spieltagsprogramm, seit 11.12.2026).
    Ergänzung 11.12.2026: Ergebniserfassung je Spiel wahlweise „Satzergebnis“ (nur Satzstände, Zustand „läuft“) oder
    „Punkt für Punkt“ (Zähler mit „+1“ je Seite, „Letzten Punkt zurück“, Aufschlaganzeige, Satzende bei 11 mit 2 Punkten
    Vorsprung automatisch; jeder Punkt geht sofort an die Live-Seite, Zustand „live“ mit rotem Punkt). Live-Seite zeigt

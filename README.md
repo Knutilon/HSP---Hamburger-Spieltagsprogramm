@@ -5,23 +5,45 @@ Mannschaftsspieltage im Tischtennis vorbereiten, die Aufstellung nach Wettspielo
 satzweise oder Punkt für Punkt erfassen und live auf den HTS-Live-Server übertragen. Am Ende entsteht der
 Spielbericht als PDF.
 
-## Stand
+## Neu in 0.1.0
 
-Planung. Der Designvorschlag (vom Nutzer am 11.12.2026 gutgeheißen) liegt als Design-Canvas vor:
-https://claude.ai/artifact/Y6NZcjhSrzbAiMFf9Agxtz
+- Erste Version mit den Reitern Spieltag, Webserver, Ausrichter und Programm (hell und dunkel).
+- Spieltage anlegen, suchen, öffnen und löschen; ein geöffneter Spieltag hat die Unter-Reiter Spiel, Aufstellung
+  und Live-Erfassung.
+- Spielsysteme mit Spielfolge und Spielende: Sechser-Paarkreuz, Vierer-Paarkreuz (HTTV), Bundessystem,
+  Werner-Scheffler-System, Braunschweiger System (3er/3er, 4er/3er, 3er/4er, 4er/4er), mod. Swaythling-Cup,
+  Corbillon-Cup; Unentschieden bei gerader Spielzahl.
+- Aufstellung nach WO: Mannschaftsmeldung mit Rang, Ersatz und „anwesend“; Einzel automatisch in
+  Meldungsreihenfolge (Ersatz hinten, bei Corbillon/Swaythling frei); Doppel mit Platzziffer im Sechser-Paarkreuz;
+  verdeckte Doppelabgabe mit „Beide aufdecken“; Sperren ab dem ersten Einzel bzw. Doppel; Regelprüfung mit ✓ und !.
+- Live-Erfassung: Sätze kurz eingeben („7“ = 11:7, „-7“ = 7:11) oder Punkt für Punkt mit Aufschlaganzeige,
+  Auszeit je Seite und „Letzten Punkt zurück“; kampflose Spiele; nicht mehr nötige Spiele werden als
+  „nicht ausgetragen“ gezeigt.
+- Spielbericht als PDF mit Aufstellungen, Sätzen, Stand, Ergebnis, Bemerkungen und Logo des Ausrichters.
+- Live-Übertragung an den HTS-Live-Server (Direktlink je Spieltag, keine Übersicht); Löschen in HSP löscht auch
+  live und wird nachgeholt, wenn der Server nicht erreichbar war. Der Server braucht dafür die Seite
+  „Mannschaftsspieltag“ (HTS-Issue #223).
 
-Die Gegenstelle auf dem Live-Server (Seite „Mannschaftsspieltag“, nur per Direktlink) wird in HTS umgesetzt,
-siehe HTS-Issue #223.
+## Starten
 
-## Geplanter Umfang
+Windows: `hsp-<Version>-windows.zip` entpacken und „HSP starten.bat“ ausführen. Linux: `hsp-<Version>-linux.tar.gz`
+entpacken und „HSP starten.sh“ ausführen. macOS (M-Chip): `hsp-<Version>-macos.tar.gz` entpacken, beim ersten Mal
+Rechtsklick auf „HSP starten.command“ → „Öffnen“. Java ist jeweils enthalten.
 
-- Reiter Webserver, Ausrichter, Programm, Spieltag (Unter-Reiter Spiel, Aufstellung, Live-Erfassung)
-- Spielsysteme: Sechser-Paarkreuz, Vierer-Paarkreuz (HTTV), Bundessystem, Werner-Scheffler, Braunschweiger
-  (3er/4er), Corbillon-Cup, Swaythling-Cup; Unentschieden bei gerader Spielanzahl
-- Aufstellungsregeln nach WO Abschnitt 4 und 5 (Meldungsreihenfolge, Platzziffer, verdeckte Doppelabgabe)
-- Live-Übertragung: Zustände „läuft“ und „live“, Aufschlag, Auszeiten
-- Spielbericht-PDF nach HTTV-Spielformular, Braunschweiger und Bundessystem
+Die Daten liegen im Ordner „HSP“ im Benutzerordner (`spieltage.json`, `einstellungen.json`).
+
+## Kurzanleitung
+
+1. **Spieltag › Neuer Spieltag**, im Unter-Reiter **Spiel** Liga, Termin, Mannschaften und Spielsystem eintragen.
+2. **Aufstellung:** je Mannschaft die Mannschaftsmeldung erfassen (Name, Rang wie „1.3“, Ersatz, anwesend) und die
+   Spieler des Tages ankreuzen. HSP ordnet die Einzel. Doppel wählen, „Doppel verdeckt abgeben“, dann
+   „Beide aufdecken“ und „Spieltag starten“.
+3. **Live-Erfassung:** Sätze eintragen oder „Punkt für Punkt“ öffnen. Über „Weiteres“ lassen sich Spiele als
+   „läuft“ markieren, kampflos werten oder zurücksetzen.
+4. **Spielbericht (PDF)** speichern und unterschreiben lassen.
+5. Für die Live-Seite im Reiter **Webserver** Adresse und Ausrichter-Schlüssel eintragen, beim Spieltag
+   „Live übertragen“ ankreuzen und „Link kopieren“ weitergeben.
 
 ## Lizenz
 
-GNU Affero General Public License 3.0, wie HTS (siehe `LICENSE`).
+GNU Affero General Public License 3.0 oder später (siehe `LICENSE`, `NOTICE` und `dist/Lizenzen`).
