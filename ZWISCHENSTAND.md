@@ -1,0 +1,48 @@
+# ZWISCHENSTAND – HSP
+
+## Feature-Sammlung (übernommen aus HTS ZWISCHENSTAND.md, Punkt 4, Stand 11.12.2026)
+
+1. LIVE-SERVER: SEITE „MANNSCHAFTSSPIELTAG“ FÜR HSP (Issue #223, Nutzer 11.12.2026; Design-Canvas
+   https://claude.ai/artifact/Y6NZcjhSrzbAiMFf9Agxtz – vom Nutzer 11.12.2026 gutgeheißen): Seite nur per Direktlink (nicht erratbare
+   Kennung, noindex, nicht auf der Startseite), Liga/Spieltag/Datum, Heim – Gast mit Siegen/Sätzen/Bällen, Spielfolge
+   nach Spielsystem, laufende Spiele, Aufstellungen; Upload mit Ausrichter-Schlüssel (eigene API /api/spieltage/<ID>).
+   Das Programm HSP (Hamburger Spieltags-Programm: Reiter Spieltag, Webserver, Ausrichter, Programm; Spielsysteme
+   6er Paarkreuz, 4er Bundessystem und Werner-Scheffler, 3er Braunschweiger (4 Varianten) und mod. Swaythling-Cup,
+   2er Corbillon-Cup; Aufstellung 2–6 Spieler + Doppel; Live-Erfassung mit Synchronisation) kommt in ein EIGENES
+   Git-Projekt – Anlegen des Repositorys wurde von einer automatischen Sicherheitsprüfung blockiert, wartet auf
+   ausdrückliche Bestätigung des Nutzers (Name: Hamburger-Spieltags-Programm---HSP, öffentlich wie HTS).
+   Ergänzung 11.12.2026: Ergebniserfassung je Spiel wahlweise „Satzergebnis“ (nur Satzstände, Zustand „läuft“) oder
+   „Punkt für Punkt“ (Zähler mit „+1“ je Seite, „Letzten Punkt zurück“, Aufschlaganzeige, Satzende bei 11 mit 2 Punkten
+   Vorsprung automatisch; jeder Punkt geht sofort an die Live-Seite, Zustand „live“ mit rotem Punkt). Live-Seite zeigt
+   „live · 7:5 · Satz 3“ bzw. „läuft · Tisch n“.
+   Ergänzung 2: Ein geöffneter Spieltag hat Unter-Reiter „Spiel“ (Liga, Termin, Mannschaften, Spielsystem),
+   „Aufstellung“ und „Live-Erfassung“ (plus „← Alle Spieltage“); die Aufstellung steht damit im eigenen Unter-Reiter,
+   keine zusätzliche Kurzansicht über der Spielfolge. Punkt für Punkt: „Erster Aufschlag im Satz“ wählbar (mit dem ersten Punkt festgelegt; danach Wechsel
+   alle 2 Punkte, ab 10:10 nach jedem Punkt, Anzeige ●). Auszeit je Spieler/Partei („Auszeit Fiedler“, „Auszeit
+   Meyer“) – jede Seite einmal je Spiel, danach „Auszeit … genommen (Satz n)“.
+   Ergänzung 3: Spielbericht-Export (PDF, A4) nach den Spielformularen des Nutzers (Uploads 11.12.2026; ohne
+   Sponsoren-/Verbandslogos, stattdessen Logo des Ausrichters): (a) HTTV-Spielformular hoch für Sechser-Paarkreuz,
+   Vierer-Paarkreuz (HTTV-Folge D A1:B2, D A2:B1, 8 Einzel, D A2:B2, D A1:B1) und Swaythling-Cup – benutzte Spalte
+   hervorgehoben; (b) Braunschweiger-Formular quer mit vier Spalten 3er-3er (Mod. Schwedisches Liga-System), 4er-3er,
+   3er-4er (Braunschweiger), 4er-4er (Mod. Bundessystem), benutzte Spalte rot; (c) Bundessystem-Formular quer.
+   Spielende laut Formular: Corbillon 3. Punkt, Swaythling 4., Bundessystem 6., Vierer-Paarkreuz 7., Werner-Scheffler
+   8., Sechser-Paarkreuz 9.; Braunschweiger: alle 10 Spiele. Nicht ausgetragene Spiele: „nicht ausgetragen
+   (Spielende nach dem n. Punkt)“.
+   Ergänzung 4: UNENTSCHIEDEN ist möglich (Systeme mit gerader Spielzahl: Sechser-Paarkreuz 8:8, Vierer-Paarkreuz 6:6,
+   Werner-Scheffler 7:7, Bundessystem und Braunschweiger 5:5; nicht bei Swaythling-Cup und Corbillon-Cup). Der Spieltag
+   endet dann nach dem letzten Spiel; Anzeige „unentschieden“ in HSP, auf der Live-Seite und im Spielbericht
+   („Sieger/Unentschieden“ bzw. Kästchen „unentschieden“).
+   Ergänzung 5: AUFSTELLUNGSREGELN nach WO (Abschnitte 4 Einzelaufstellung, 5 Doppelaufstellung) beim Eingeben prüfen:
+   Mannschaftsmeldung je Mannschaft (Rang 1.1 …, Ersatzspieler) als Grundlage; Einzel automatisch in Meldungsreihenfolge,
+   Ausfall → Aufrücken, Ersatz an letzter Stelle (nicht bei Corbillon- und Swaythling-Cup); Häkchen „anwesend“ (Begrüßung)
+   je Spieler; Ausfall (nicht mitgewirkt, nicht anwesend) → Hinweis „falsche Aufstellung“ im Bericht. Einzelaufstellung
+   änderbar bis zum ersten Einzel, dann gesperrt; freie letzte Plätze nachbesetzbar, solange kein Spiel dieser Position
+   begonnen hat; Mindeststärke zum Start. Doppel: frei, nur im Sechser-Paarkreuz D2/D3 nach Platzziffer (Summe der Plätze;
+   gleich → Doppel mit dem höchsten Spieler auf 2), automatisch sortiert; nur zwei Doppel → Plätze 1 und 2 (Paarkreuz) bzw.
+   nur ein Doppel → Platz 1 (Bundes-, Werner-Scheffler-System, Braunschweiger 4er-4er); kein Spieler in zwei Doppeln,
+   jedes Doppel in derselben Besetzung (Schlussdoppel = Doppel 1); Doppelaufstellung verdeckt abgeben und gleichzeitig
+   aufdecken; Doppel änderbar bis zum ersten Doppel (bei Systemen, die mit Einzeln beginnen, bis nach dem letzten Einzel
+   davor); Nichtantreten eines bei der Doppelabgabe Anwesenden → Doppel kampflos für den Gegner, sonst Hinweis „falsche
+   Aufstellung“. Regelprüfung als Liste mit ✓/! unter der Aufstellung. Was HSP nicht entscheiden kann (z. B.
+   Spielberechtigung), nur als Hinweis.
+
