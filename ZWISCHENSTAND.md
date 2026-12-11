@@ -29,7 +29,7 @@ Löschungen (#1, nur Direktlink, keine Liste). Tests: 15 (Modell, Zufall 2000 Sp
 
 ## Feature-Sammlung für 0.3.0
 
-(noch leer)
+
 
 ## Erledigt aus der Feature-Sammlung 0.2.0 (Text zum Nachlesen)
 
@@ -106,3 +106,9 @@ Spielformulare umgesetzt in 0.2.0; Live-Seite auf dem Server seit HTS 1.19.0.
    ersten Doppels (läuft, Punkt für Punkt, Satz eingetragen) bzw. bei „Spieltag starten“ deckt HSP beide
    Doppelaufstellungen automatisch auf (Hinweis in der Statuszeile); „Beide aufdecken“ bleibt auch nach Sperre der
    Doppel möglich; „Spieltag starten“ weist darauf hin, wenn noch nicht aufgedeckt ist.
+1. LIVE-SEITE: SÄTZE WIE BEI HTS ALS SPIELKARTE (Nutzer 11.12.2026, Issue #5): Statt „11:5, 11:3“ als Text je Spiel
+   eine Karte wie auf der HTS-Live-Seite – Heim und Gast untereinander, Sieger hellgrün/fett, je Satz eine Spalte
+   (gewonnene Punkte fett), rechts die Sätze groß; Fußzeile „Spiel n · A1 – B2“ bzw. „läuft · Tisch n“ / „● live ·
+   Satz 3“ mit aktuellem Punktstand als rote Spalte und Aufschlag ●; kampflos/nicht ausgetragen entsprechend. Handy:
+   Karten untereinander; Desktop: Karten im Raster (oder Tabelle mit Satzspalten). HSP schickt zusätzlich
+   "satzliste":[[11,5],…]; die Seite selbst baut HTS (de.hts.web.Spieltage) – Eintrag auch in der HTS-Feature-Sammlung.
