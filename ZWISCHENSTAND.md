@@ -46,3 +46,8 @@
    Aufstellung“. Regelprüfung als Liste mit ✓/! unter der Aufstellung. Was HSP nicht entscheiden kann (z. B.
    Spielberechtigung), nur als Hinweis.
 
+2. SPIELTAG LÖSCHEN = AUCH LIVE LÖSCHEN (Nutzer 11.12.2026): Wird ein Spieltag in HSP gelöscht, entfernt HSP ihn ohne
+   Rückfrage auch vom Live-Server (wie bei HTS-Turnieren seit 1.18.0). Ist der Server nicht erreichbar, merkt sich HSP
+   das Löschen und holt es bei der nächsten Verbindung nach. Dazu im Reiter „Webserver“ eine Liste „Meine
+   Live-Spieltage“ mit Löschen (auch für Spieltage, die es in HSP nicht mehr gibt). Server-Seite: HTS #223
+   (DELETE /api/spieltage/<ID> mit Ausrichter-Schlüssel, Liste GET /api/spieltage).
