@@ -84,11 +84,26 @@ public final class Spieltag {
         return name(s, heimSeite).isEmpty();
     }
 
-    /** Sieger eines Spiels: nach Sätzen, kampflos oder – bei einer unbesetzten Seite nach dem Start – für den Gegner. */
+    /**
+     * 0.2.0 (#3): Ein Spiel ist aufgerufen, wenn alle Spiele davor begonnen haben bzw. entschieden sind. Erst dann wird
+     * eine unbesetzte Seite kampflos gewertet (nicht schon beim Start).
+     */
+    public boolean aufgerufen(Spiel s) {
+        boolean ok = true;
+        for (Spiel g : spiele) {
+            if (g == s) return ok;
+            boolean erledigt = g.hatErgebnis() || (ok && gestartet && frei(g, true) != frei(g, false));
+            ok = ok && erledigt;
+            if (!ok) return false;
+        }
+        return ok;
+    }
+
+    /** Sieger eines Spiels: nach Sätzen, kampflos oder – bei einer unbesetzten Seite, sobald das Spiel aufgerufen ist – für den Gegner. */
     public char sieger(Spiel s) {
         char k = s.siegerNachSaetzen();
         if (k != 0) return k;
-        if (!gestartet) return 0;
+        if (!gestartet || !aufgerufen(s)) return 0;
         boolean fa = frei(s, true);
         boolean fb = frei(s, false);
         if (fa && !fb) return 'B';
@@ -178,6 +193,13 @@ public final class Spieltag {
         return "geplant";
     }
 
+    /** 0.2.0 (#4): Sobald ein Doppel begonnen hat, sind beide Doppelaufstellungen aufgedeckt. Liefert true, wenn gerade aufgedeckt. */
+    public boolean aufdeckenFallsNoetig() {
+        if (doppelAufgedeckt || !doppelGesperrt()) return false;
+        doppelAufgedeckt = true;
+        return true;
+    }
+
     // ---------- Sperren (WO 4.2 und 5.3) ----------
 
     /** Einzelaufstellung gesperrt, sobald das erste Einzel begonnen hat. */
@@ -250,8 +272,14 @@ public final class Spieltag {
                 }
             }
             if (doppelt) l.add(new Pruefung(false, n + ": ein Spieler steht in zwei Doppeln (WO 5.5)."));
-            long voll = m.doppel.stream().filter(Mannschaft::vollstaendig).count();
-            if (voll < sys.anzahlDoppel()) {
+            for (int i : m.halbeDoppel(sys.anzahlDoppel())) {
+                l.add(new Pruefung(false, n + ": Doppel " + (i + 1) + " – Partner fehlt."));
+            }
+            long voll = m.vollstaendigeDoppel();
+            if (m.doppelFehlen(sys, h) && m.halbeDoppel(sys.anzahlDoppel()).isEmpty()) {
+                l.add(new Pruefung(false, n + ": nur " + voll + " von " + m.moeglicheDoppel(sys, h) + " möglichen Doppeln eingetragen – "
+                        + "fehlende Doppel werden kampflos gewertet. Beim Start fragt HSP nach, ob das so gewollt ist."));
+            } else if (voll < sys.anzahlDoppel()) {
                 l.add(new Pruefung(voll > 0, n + ": " + voll + " von " + sys.anzahlDoppel() + " Doppeln – "
                         + (voll == 0 ? "noch keine Doppelaufstellung." : "die Doppel stehen auf den Plätzen 1"
                         + (voll > 1 ? " bis " + voll : "") + ", die übrigen bleiben frei (WO 5.4).")));

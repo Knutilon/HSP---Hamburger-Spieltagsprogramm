@@ -1,12 +1,21 @@
 # ZWISCHENSTAND – HSP
 
-Stand 11.12.2026: Version 0.1.0 (erste Version).
+Stand 11.12.2026: Version 0.2.0.
 
 Bauen (Sitzung): `/home/claude/work/hsp-build.sh` (kompiliert gegen fat-linux, Tests mit JUnit-Ersatz),
 Pakete: `/home/claude/work/hsp-pack.sh x.y.z` (JREs aus den HTS-Paketvorlagen /home/claude/rel112),
 Version an drei Stellen: HspApp.VERSION, pom.xml, /home/claude/work/hsp-manifest.txt. Screenshots:
 /home/claude/work/hspshot/run.sh <Breite> <Höhe> l|d (Demo-Spieltag, Ausgabe in out/).
 Release-Link: `python3 -I /home/claude/work/relurl-hsp.py x.y.z`.
+
+## Umgesetzt in 0.2.0
+
+Spielbericht nach den drei Formularen (Spielbericht.formular: HTTV hoch, Braunschweiger quer, Bundessystem quer;
+gemeinsame Tabellen-Zeichnung mit Zellen, Spannen, Farben, Schrift wird bei Platzmangel kleiner statt abgekürzt);
+#2 Programmsymbol (Ressourcen hsp-16…256.png, Fenster und Kopf, Pakete HSP.png/.ico/.icns, OFL-Montserrat.txt);
+#3 Mannschaft.halbeDoppel/moeglicheDoppel/doppelFehlen/wenigerDoppel, kein Aufrücken bei halbem Doppel,
+Spieltag.aufgerufen (kampflos erst, wenn alle Spiele davor begonnen haben), Rückfrage beim Start, rote Markierung;
+#4 Spieltag.aufdeckenFallsNoetig beim ersten Doppel, „Beide aufdecken“ jederzeit. Tests 17.
 
 ## Umgesetzt in 0.1.0
 
@@ -18,11 +27,14 @@ Live-Erfassung Satzergebnis und Punkt für Punkt (Aufschlag, Auszeit, Punkt zur�
 Spielbericht-PDF (einheitliches A4-Layout); Live-Übertragung PUT/DELETE /api/spieltage/<ID> mit Nachholen von
 Löschungen (#1, nur Direktlink, keine Liste). Tests: 15 (Modell, Zufall 2000 Spieltage, PDF, Live mit Testserver).
 
-## Feature-Sammlung für 0.2.0 (übernommen aus HTS ZWISCHENSTAND.md, Punkt 4, Stand 11.12.2026)
+## Feature-Sammlung für 0.3.0
 
-OFFEN aus Punkt 1: Spielbericht genau nach den drei Spielformularen (HTTV hoch, Braunschweiger quer mit vier Spalten,
-Bundessystem quer; Ergänzung 3) – 0.1.0 hat ein gemeinsames Layout. Live-Übertragung erst nutzbar, wenn der
-HTS-Live-Server die Seite „Mannschaftsspieltag“ hat (HTS #223).
+(noch leer)
+
+## Erledigt aus der Feature-Sammlung 0.2.0 (Text zum Nachlesen)
+
+
+Spielformulare umgesetzt in 0.2.0; Live-Seite auf dem Server seit HTS 1.19.0.
 
 1. LIVE-SERVER: SEITE „MANNSCHAFTSSPIELTAG“ FÜR HSP (Issue #223, Nutzer 11.12.2026; Design-Canvas
    https://claude.ai/artifact/Y6NZcjhSrzbAiMFf9Agxtz – vom Nutzer 11.12.2026 gutgeheißen): Seite nur per Direktlink (nicht erratbare

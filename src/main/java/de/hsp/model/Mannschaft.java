@@ -22,6 +22,8 @@ public final class Mannschaft {
     public final List<Integer> freieFolge = new ArrayList<>();
     /** Doppelaufstellung verdeckt abgegeben. */
     public boolean doppelAbgegeben;
+    /** 0.2.0 (#3): bewusst mit weniger Doppeln, als die Spieler erlauben (WO 5.4). */
+    public boolean wenigerDoppel;
     private int naechsteId = 1;
 
     public Spieler neuerSpieler(String name, String rang, boolean ersatz) {
@@ -83,6 +85,33 @@ public final class Mannschaft {
         return a > 0 && b > 0 ? a + b : 0;
     }
 
+    /** 0.2.0 (#3): Doppel, in denen nur ein Spieler eingetragen ist (Index 0-basiert). */
+    public List<Integer> halbeDoppel(int anzahl) {
+        List<Integer> l = new ArrayList<>();
+        for (int i = 0; i < Math.min(anzahl, doppel.size()); i++) {
+            int[] d = doppel.get(i);
+            if (d == null) continue;
+            boolean a = d[0] > 0;
+            boolean b = d[1] > 0;
+            if (a != b || (a && d[0] == d[1])) l.add(i);
+        }
+        return l;
+    }
+
+    public long vollstaendigeDoppel() {
+        return doppel.stream().filter(Mannschaft::vollstaendig).count();
+    }
+
+    /** 0.2.0 (#3): so viele Doppel sind mit den aufgestellten Spielern möglich. */
+    public int moeglicheDoppel(Spielsystem sys, boolean heim) {
+        return Math.min(sys.anzahlDoppel(), einzel(sys, heim).size() / 2);
+    }
+
+    /** 0.2.0 (#3): Es fehlen Doppel, obwohl genug Spieler da sind, und das ist nicht bestätigt. */
+    public boolean doppelFehlen(Spielsystem sys, boolean heim) {
+        return !wenigerDoppel && vollstaendigeDoppel() < moeglicheDoppel(sys, heim);
+    }
+
     /**
      * Doppel in Spielreihenfolge (WO 5): vollständige Doppel rücken nach vorn (zu wenige Doppel → die hinteren Plätze bleiben frei);
      * im Sechser-Paarkreuz bleibt Doppel 1 wie gewählt, Doppel 2 und 3 werden nach Platzziffer geordnet
@@ -90,6 +119,12 @@ public final class Mannschaft {
      */
     public List<int[]> doppelInFolge(Spielsystem sys, boolean heim) {
         int n = sys.anzahlDoppel();
+        // 0.2.0 (#3): Ist ein Doppel nur halb eingetragen, bleibt alles auf den eingetragenen Plätzen (nichts rückt auf)
+        if (!halbeDoppel(n).isEmpty()) {
+            List<int[]> out = new ArrayList<>();
+            for (int i = 0; i < n; i++) out.add(i < doppel.size() && vollstaendig(doppel.get(i)) ? doppel.get(i) : null);
+            return out;
+        }
         List<int[]> voll = new ArrayList<>();
         for (int[] d : doppel) if (vollstaendig(d)) voll.add(d);
         if (sys.platzziffer() && voll.size() > 2) {

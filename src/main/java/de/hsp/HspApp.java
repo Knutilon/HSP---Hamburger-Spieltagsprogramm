@@ -50,7 +50,7 @@ import javafx.stage.Stage;
 
 /** HSP – Hamburger Spieltags-Programm: Hauptfenster mit den Reitern Spieltag, Webserver, Ausrichter und Programm. */
 public class HspApp extends Application {
-    public static final String VERSION = "0.1.0";
+    public static final String VERSION = "0.2.0";
 
     private final Speicher speicher = Speicher.standard();
     private final List<Spieltag> spieltage = new ArrayList<>();
@@ -99,6 +99,10 @@ public class HspApp extends Application {
         scene = new Scene(root, 1180, 760);
         darstellung();
         s.setTitle("HSP – Hamburger Spieltags-Programm " + VERSION);
+        for (int g : new int[] {16, 32, 64, 128, 256}) {                    // 0.2.0 (#2): Programmsymbol
+            var in = getClass().getResourceAsStream("/de/hsp/ui/hsp-" + g + ".png");
+            if (in != null) s.getIcons().add(new javafx.scene.image.Image(in));
+        }
         s.setScene(scene);
         s.setMinWidth(640);
         s.setMinHeight(420);
@@ -142,10 +146,15 @@ public class HspApp extends Application {
         });
         Label brand = Ui.fest("HSP", "brand");
         Label unter = Ui.label("Hamburger Spieltags-Programm", "muted");
+        javafx.scene.image.ImageView logo = new javafx.scene.image.ImageView();
+        var in = getClass().getResourceAsStream("/de/hsp/ui/hsp-128.png");
+        if (in != null) logo.setImage(new javafx.scene.image.Image(in, 40, 40, true, true));
+        logo.setFitWidth(40);
+        logo.setFitHeight(40);
         FlowPane nav = new FlowPane(2, 2, navSpieltag, web, aus, prog);
         HBox.setHgrow(nav, Priority.ALWAYS);
         nav.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
-        HBox h = new HBox(14, new VBox(0, brand, unter), nav);
+        HBox h = new HBox(12, logo, new VBox(0, brand, unter), nav);
         h.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         h.getStyleClass().add("app-header");
         return h;

@@ -58,7 +58,12 @@ class BerichtTest {
             Spielbericht.schreibe(t, "TSV Elbinsel – Abteilung Tischtennis", null, p);
             try (PDDocument d = Loader.loadPDF(p.toFile())) {
                 String text = new PDFTextStripper().getText(d);
-                assertTrue(text.contains("Spielbericht Mannschaftskampf"), sys.name());
+                String titel = switch (Spielbericht.formular(sys)) {
+                    case HTTV -> "Spielbericht Mannschaftskampf";
+                    case BRAUNSCHWEIGER -> "Braunschweiger System";
+                    case BUNDESSYSTEM -> "Mannschaftsspielformular";
+                };
+                assertTrue(text.contains(titel), sys.name());
                 assertTrue(text.contains("TSV Elbinsel II"), sys.name());
                 if (sys.siegpunkte() > 0) assertTrue(text.contains("nicht ausgetragen") || t.spiele.size() == t.gewertet().size(), sys.name());
                 assertTrue(text.contains("Sieger") || text.contains("Unentschieden"), sys.name());

@@ -124,6 +124,7 @@ public final class Speicher {
         m.put("doppel", d);
         m.put("freieFolge", new ArrayList<>(ma.freieFolge));
         m.put("doppelAbgegeben", ma.doppelAbgegeben);
+        m.put("wenigerDoppel", ma.wenigerDoppel);
         return m;
     }
 
@@ -199,6 +200,7 @@ public final class Speicher {
         }
         if (m.get("freieFolge") instanceof List<?> f) for (Object o : f) ma.freieFolge.add((int) zahl(o));
         ma.doppelAbgegeben = bool(m, "doppelAbgegeben");
+        ma.wenigerDoppel = bool(m, "wenigerDoppel");
     }
 
     private static int[] paar(String t) {

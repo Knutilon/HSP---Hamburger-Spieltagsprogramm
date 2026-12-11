@@ -150,9 +150,11 @@ class ModellTest {
         Spiel a5b6 = t.spiele.get(7);
         assertEquals(5, a5b6.paarung.posA());
         assertEquals(6, a5b6.paarung.posB());
+        assertEquals(0, t.sieger(a5b6), "erst kampflos, wenn das Spiel an der Reihe ist");
+        for (int i = 0; i < 7; i++) t.spiele.get(i).begonnen = true;
         assertEquals('A', t.sieger(a5b6));
         assertTrue(t.kampflosGewertet(a5b6));
-        assertEquals(6, t.saetze()[0]); // A5-B6 und A6-B6 kampflos
+        assertEquals(3, t.saetze()[0]); // nur A5-B6 ist schon aufgerufen, A6-B6 (Spiel 15) noch nicht
     }
 
     @Test
@@ -219,5 +221,33 @@ class ModellTest {
         assertEquals("11:9, 7:11, 12:10, 11:5", u.spiele.get(0).saetzeText());
         assertEquals(1, u.spiele.get(1).laufend[0]);
         assertEquals(8, u.heim.neuerSpieler("X", "", false).id);
+    }
+
+    @Test
+    void halbesDoppelRueckt_nicht_auf_und_wirdGemeldet() {
+        Spieltag t = sechser();
+        Mannschaft g = t.gast;
+        g.doppel.add(new int[] {1, 2});
+        g.doppel.add(new int[] {3, 0});      // Partner fehlt
+        g.doppel.add(new int[] {5, 6});
+        java.util.List<int[]> f = g.doppelInFolge(t.system(), false);
+        assertNull(f.get(1), "Doppel 2 bleibt leer");
+        assertEquals(5, f.get(2)[0], "Doppel 3 bleibt auf Platz 3");
+        assertEquals(java.util.List.of(1), g.halbeDoppel(3));
+        assertTrue(t.pruefe().stream().anyMatch(p -> !p.ok() && p.text().contains("Doppel 2 – Partner fehlt")));
+        g.doppel.set(1, new int[] {0, 0});
+        assertTrue(g.doppelFehlen(t.system(), false));
+        g.wenigerDoppel = true;
+        assertFalse(g.doppelFehlen(t.system(), false));
+        assertEquals(5, g.doppelInFolge(t.system(), false).get(1)[0], "bestätigt: Doppel rückt auf Platz 2");
+    }
+
+    @Test
+    void doppelWerdenBeimErstenDoppelAufgedeckt() {
+        Spieltag t = sechser();
+        assertFalse(t.aufdeckenFallsNoetig());
+        t.spiele.get(0).punkt('A');
+        assertTrue(t.aufdeckenFallsNoetig());
+        assertTrue(t.doppelAufgedeckt);
     }
 }

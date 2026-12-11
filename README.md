@@ -5,6 +5,19 @@ Mannschaftsspieltage im Tischtennis vorbereiten, die Aufstellung nach Wettspielo
 satzweise oder Punkt für Punkt erfassen und live auf den HTS-Live-Server übertragen. Am Ende entsteht der
 Spielbericht als PDF.
 
+## Neu in 0.2.0
+
+- Spielbericht nach den Spielformularen: HTTV-Spielformular (hoch) für Sechser-Paarkreuz, Vierer-Paarkreuz und
+  mod. Swaythling-Cup mit grün hervorgehobener Spalte; Braunschweiger System (quer) mit den vier Spalten 3er-3er,
+  4er-3er, 3er-4er, 4er-4er, benutzte Spalte rot; Mannschaftsspielformular (quer) für Bundessystem,
+  Werner-Scheffler-System und Corbillon-Cup. Oben steht das Logo des Ausrichters.
+- Eigenes Programmsymbol (Schläger-P, Heim : Gast) im Fenster, im Kopf der Oberfläche und in den Paketen.
+- Doppel: Fehlt bei einem Doppel der Partner, markiert HSP das Feld rot („Partner fehlt“), nichts rückt auf, und
+  Abgeben bzw. Starten gehen erst nach dem Ergänzen. Weniger Doppel, als die Spieler erlauben, fragt HSP beim Start nach.
+- Unbesetzte Plätze werden erst kampflos gewertet, wenn das Spiel an der Reihe ist – nicht schon beim Start.
+- Spätestens beim ersten Doppel deckt HSP beide Doppelaufstellungen auf (auch auf der Live-Seite); „Beide aufdecken“
+  geht jederzeit.
+
 ## Neu in 0.1.0
 
 - Erste Version mit den Reitern Spieltag, Webserver, Ausrichter und Programm (hell und dunkel).

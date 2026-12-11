@@ -53,6 +53,8 @@
 .text-area { -fx-background-color: -hsp-field; -fx-background-radius: 12; }
 .text-area .content { -fx-background-radius: 12; -fx-padding: 6 10 6 10; }
 .text-field:focused { -fx-border-color: -hsp-prim; }
+.combo-box.falsch { -fx-border-color: -hsp-red; -fx-border-width: 2; -fx-border-radius: 999; }
+.warn-text { -fx-text-fill: -hsp-red; -fx-font-weight: bold; }
 .text-field.falsch { -fx-border-color: -hsp-red; -fx-border-width: 2; }
 .satz { -fx-alignment: center; -fx-padding: 0 4 0 4; }
 .date-picker { -fx-background-color: transparent; }

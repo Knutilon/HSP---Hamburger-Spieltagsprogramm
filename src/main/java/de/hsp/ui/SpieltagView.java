@@ -100,6 +100,9 @@ public final class SpieltagView {
     }
 
     private void geaendert() {
+        if (t.aufdeckenFallsNoetig()) {
+            app.meldung("Das erste Doppel hat begonnen – beide Doppelaufstellungen sind jetzt aufgedeckt (auch auf der Live-Seite).");
+        }
         app.geaendert(t);
         aktualisiereKopf();
     }
@@ -233,10 +236,10 @@ public final class SpieltagView {
         // nebeneinander, bei schmalem Fenster untereinander
         FlowPane teams = new FlowPane(16, 16, heim, gast);
         teams.setPrefWrapLength(900);
-        heim.setPrefWidth(510);
-        gast.setPrefWidth(510);
-        heim.setMinWidth(480);
-        gast.setMinWidth(480);
+        heim.setPrefWidth(495);
+        gast.setPrefWidth(495);
+        heim.setMinWidth(470);
+        gast.setMinWidth(470);
         aktualisiereAufstellung();
         VBox pr = Ui.karte(Ui.label("Regelprüfung", "h2"), pruefBox);
         VBox v = new VBox(14, startLeiste, teams, pr);
@@ -399,10 +402,17 @@ public final class SpieltagView {
                 for (int i = 0; i < folge.size(); i++) {
                     if (f.length() > 0) f.append(" · ");
                     f.append("D").append(i + 1).append(": ").append(folge.get(i) == null ? "frei" : m.doppelName(folge.get(i)));
+                    int eingetragen = folge.get(i) == null ? i : m.doppel.indexOf(folge.get(i));
+                    if (eingetragen != i) f.append(" (eingetragen als Doppel ").append(eingetragen + 1).append(")");
                 }
                 d.getChildren().add(Ui.label("Spielreihenfolge: " + f, "muted"));
                 if (!t.doppelAufgedeckt && !t.doppelGesperrt()) {
                     d.getChildren().add(Ui.leiste(Ui.knopf("Doppel verdeckt abgeben", () -> {
+                        List<Integer> halb = m.halbeDoppel(sys.anzahlDoppel());
+                        if (!halb.isEmpty()) {
+                            app.fehler("Bei Doppel " + (halb.get(0) + 1) + " fehlt der Partner. Bitte ergänzen oder das Doppel ganz leeren.");
+                            return;
+                        }
                         m.doppelAbgegeben = true;
                         geaendert();
                         aktualisiereAufstellung();
@@ -428,13 +438,30 @@ public final class SpieltagView {
                 geaendert();
                 aktualisiereAufstellung();
             });
-            auf.setDisable(!(t.heim.doppelAbgegeben && t.gast.doppelAbgegeben));
+            auf.setTooltip(new Tooltip("Zeigt beide Doppelaufstellungen – spätestens beim ersten Doppel deckt HSP selbst auf."));
             startLeiste.getChildren().add(auf);
         } else {
             startLeiste.getChildren().add(Ui.fest("Doppel aufgedeckt", "chip", "lauf"));
         }
         if (!t.gestartet) {
             Button start = Ui.knopf("Spieltag starten", () -> {
+                for (boolean h : new boolean[] {true, false}) {
+                    Mannschaft m = t.mannschaft(h);
+                    String n = m.name.isBlank() ? (h ? "Heim" : "Gast") : m.name;
+                    List<Integer> halb = m.halbeDoppel(sys.anzahlDoppel());
+                    if (!halb.isEmpty()) {
+                        app.fehler(n + ": Bei Doppel " + (halb.get(0) + 1) + " fehlt der Partner. Bitte ergänzen oder das Doppel ganz leeren.");
+                        return;
+                    }
+                    if (m.doppelFehlen(sys, h)) {
+                        if (!app.frage("Weniger Doppel?", n + " hat nur " + m.vollstaendigeDoppel() + " von " + m.moeglicheDoppel(sys, h)
+                                + " möglichen Doppeln eingetragen. Fehlende Doppel werden kampflos für den Gegner gewertet, sobald sie an der Reihe sind "
+                                + "(die eingetragenen stehen auf den Plätzen 1, 2 …).", "So spielen")) {
+                            return;
+                        }
+                        m.wenigerDoppel = true;
+                    }
+                }
                 t.gestartet = true;
                 geaendert();
                 tabLive.setSelected(true);
@@ -442,6 +469,7 @@ public final class SpieltagView {
             start.setDisable(!mind);
             startLeiste.getChildren().add(start);
             if (!mind) startLeiste.getChildren().add(Ui.label("Start ab Mindeststärke (" + sys.mindeststaerke() + " Spieler je Mannschaft).", "muted"));
+            if (!t.doppelAufgedeckt) startLeiste.getChildren().add(Ui.label("Die Doppel sind noch verdeckt – HSP deckt sie spätestens beim ersten Doppel auf.", "muted"));
         } else {
             startLeiste.getChildren().add(Ui.fest("Spieltag gestartet", "chip", "lauf"));
             startLeiste.getChildren().add(Ui.knopf("Zur Live-Erfassung", () -> tabLive.setSelected(true), "prim"));
@@ -485,6 +513,11 @@ public final class SpieltagView {
         }
         HBox.setHgrow(a, Priority.ALWAYS);
         HBox.setHgrow(b, Priority.ALWAYS);
+        if (m.halbeDoppel(t.system().anzahlDoppel()).contains(i)) {
+            (d[0] > 0 ? b : a).getStyleClass().add("falsch");
+            pz.setText("Partner fehlt");
+            pz.getStyleClass().setAll("label", "warn-text");
+        }
         return Ui.zeile(8, Ui.fest("Doppel " + (i + 1), "h3"), a, Ui.fest("/"), b, pz);
     }
 
