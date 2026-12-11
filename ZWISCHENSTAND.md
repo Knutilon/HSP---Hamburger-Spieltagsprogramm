@@ -73,3 +73,8 @@ HTS-Live-Server die Seite „Mannschaftsspieltag“ hat (HTS #223).
    für Ausrichter oder Betreiber (Nutzer 11.12.2026): Ein Spieltag ist nur über seinen direkten Link erreichbar (nicht
    erratbare Kennung, noindex, nicht auf der Startseite); HSP löscht über die Kennung, die es selbst kennt. Server-Seite:
    HTS #223 (DELETE /api/spieltage/<ID> mit Ausrichter-Schlüssel, keine Listen-Abfrage).
+3. PROGRAMMSYMBOL (Nutzer 11.12.2026, Vorschlag C aus dem Design-Canvas): HSP-Logo angelehnt an HTS – Schläger-P (roter
+   Belag im Bogen des P) und geteilte Linie Heim : Gast. Dateien liegen in dist/symbole (HSP.svg, HSP.png 512 px,
+   HSP.ico, HSP.icns; Schrift Montserrat ExtraBold als Umrisse, SIL OFL). Beim Kompilieren: Fenstersymbol
+   (stage.getIcons, PNG in den Ressourcen), Logo im Kopf der Oberfläche neben „HSP“, Symbole in die Pakete
+   (wie HTS: HSP.png/.ico/.icns), Lizenzhinweis Montserrat in dist/Lizenzen/LIESMICH.txt.
