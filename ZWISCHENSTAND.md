@@ -78,3 +78,12 @@ HTS-Live-Server die Seite „Mannschaftsspieltag“ hat (HTS #223).
    HSP.ico, HSP.icns; Schrift Montserrat ExtraBold als Umrisse, SIL OFL). Beim Kompilieren: Fenstersymbol
    (stage.getIcons, PNG in den Ressourcen), Logo im Kopf der Oberfläche neben „HSP“, Symbole in die Pakete
    (wie HTS: HSP.png/.ico/.icns), Lizenzhinweis Montserrat in dist/Lizenzen/LIESMICH.txt.
+4. BUG: FEHLENDER DOPPELPARTNER → SOFORT KAMPFLOS (Nutzer 11.12.2026, Screenshot): Gast hatte 6 Spieler, aber bei
+   Doppel 2 nur „mu / frei“ eingetragen. HSP zählt das als nur zwei vollständige Doppel, schiebt „bist / du“ auf
+   Platz 2 und wertet Doppel 3 nach dem Start sofort kampflos 3:0. Regelkonform wäre das nur, wenn wirklich nur zwei
+   Doppel möglich sind. Lösung: (a) „Spieltag starten“ bzw. „Doppel verdeckt abgeben“ nur, wenn jede Mannschaft so viele
+   vollständige Doppel hat, wie ihre anwesenden Spieler erlauben – sonst Hinweis „Doppel 2: Partner fehlt“ (rote
+   Markierung am Auswahlfeld); ausdrücklich „nur zwei Doppel“ bestätigen, wenn gewollt. (b) Ein fehlendes Spiel erst
+   kampflos werten, wenn es an der Reihe ist (alle vorherigen Spiele begonnen) bzw. per „Weiteres › kampflos“, nicht
+   schon beim Start. (c) Unvollständige Doppel nicht umsortieren, solange die Aufstellung noch offen ist; die Anzeige
+   „Spielreihenfolge“ kennzeichnet ein verschobenes Doppel.
