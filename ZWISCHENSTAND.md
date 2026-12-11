@@ -87,3 +87,10 @@ HTS-Live-Server die Seite „Mannschaftsspieltag“ hat (HTS #223).
    kampflos werten, wenn es an der Reihe ist (alle vorherigen Spiele begonnen) bzw. per „Weiteres › kampflos“, nicht
    schon beim Start. (c) Unvollständige Doppel nicht umsortieren, solange die Aufstellung noch offen ist; die Anzeige
    „Spielreihenfolge“ kennzeichnet ein verschobenes Doppel.
+5. BUG: DOPPEL BLEIBEN LIVE VERDECKT, OBWOHL SIE SCHON SPIELEN (Nutzer 11.12.2026, Screenshot Live-Seite): „Spieltag
+   starten“ und die Erfassung der Doppel gehen, ohne dass „Beide aufdecken“ gedrückt wurde (der Knopf ist nur aktiv,
+   wenn beide Mannschaften „verdeckt abgegeben“ haben). Die Live-Seite zeigt dann „Doppel noch verdeckt“, während die
+   Doppel laufen; aufdecken geht danach nicht mehr, weil die Doppel gesperrt sind. Lösung: Spätestens beim Start des
+   ersten Doppels (läuft, Punkt für Punkt, Satz eingetragen) bzw. bei „Spieltag starten“ deckt HSP beide
+   Doppelaufstellungen automatisch auf (Hinweis in der Statuszeile); „Beide aufdecken“ bleibt auch nach Sperre der
+   Doppel möglich; „Spieltag starten“ weist darauf hin, wenn noch nicht aufgedeckt ist.
