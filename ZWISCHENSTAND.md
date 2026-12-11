@@ -112,3 +112,8 @@ Spielformulare umgesetzt in 0.2.0; Live-Seite auf dem Server seit HTS 1.19.0.
    Satz 3“ mit aktuellem Punktstand als rote Spalte und Aufschlag ●; kampflos/nicht ausgetragen entsprechend. Handy:
    Karten untereinander; Desktop: Karten im Raster (oder Tabelle mit Satzspalten). HSP schickt zusätzlich
    "satzliste":[[11,5],…]; die Seite selbst baut HTS (de.hts.web.Spieltage) – Eintrag auch in der HTS-Feature-Sammlung.
+2. QR-CODE FÜR DEN LIVE-LINK (Nutzer 11.12.2026, Issue #6): Beim geöffneten Spieltag neben „Link kopieren“ ein Knopf
+   „QR-Code“ – Fenster mit großem QR-Code des Direktlinks (zum Abscannen vom Bildschirm) und „QR-Code-Aushang (PDF)“:
+   A4-Blatt mit großem QR-Code, Heim – Gast, Liga/Spieltag, Datum, Adresse als Text und Logo des Ausrichters, zum
+   Aushängen in der Halle (wie der QR-Code-Aushang in HTS). QR-Erzeugung ohne neue Bibliothek: de.hts.web.QrCode aus
+   HTS übernehmen (gleiche Lizenz). Nur sichtbar, wenn „Live übertragen“ an und die Adresse eingetragen ist.
