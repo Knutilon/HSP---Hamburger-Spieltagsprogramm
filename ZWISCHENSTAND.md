@@ -54,6 +54,12 @@ Löschungen (#1, nur Direktlink, keine Liste). Tests: 15 (Modell, Zufall 2000 Sp
    (Schalter statt Häkchen) | „Link kopieren“ | „QR-Code“ (ohne Live nur der Schalter; fehlt die Server-Adresse,
    Hinweis daneben). Alles gleich hoch und mittig; bei Platzmangel rutscht die rechte Gruppe als Ganzes rechtsbündig
    in die nächste Zeile, nichts mit „…“ kürzen. Prüfen bei 1093 × 614 und 911 × 512, hell und dunkel.
+3. ZÄHLER: KLEINE ÜBERSCHRIFT STATT NAMEN AUF DEN KNÖPFEN (Nutzer 12.12.2026, Issue #12, Variante A im Canvas):
+   Über dem Namen jeder Seite klein „Doppel 1“ / „Doppel 2“ bzw. im Einzel „Spieler 1“ / „Spieler 2“ (links Heim,
+   rechts Gast); Name nur noch einmal über dem Punktstand (Aufschlagpunkt und Auszeit-Zeichen wie bisher). Knöpfe
+   nur mit der kurzen Bezeichnung: „+1 Doppel 1“ / „+1 Doppel 2“ gleich breit, „Erster Aufschlag: Doppel 1 | Doppel 2“,
+   „Auszeit Doppel 1“ / „Auszeit Doppel 2“ (Einzel: „Spieler 1/2“). Für 1–3 Zähler, hell und dunkel, 1093 × 614 und
+   911 × 512 prüfen.
 
 ## Erledigt aus der Feature-Sammlung 0.3.0 (Text zum Nachlesen)
 
