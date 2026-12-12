@@ -103,3 +103,18 @@
 .auszeit { -fx-text-fill: -hsp-muted; -fx-border-color: -hsp-muted; -fx-border-radius: 6; -fx-padding: 1 6 1 6; -fx-font-size: 11px; -fx-font-weight: bold; }
 .auszeit-laeuft { -fx-background-color: #b7791f; -fx-text-fill: white; -fx-background-radius: 999; -fx-padding: 2 8 2 8; -fx-font-size: 11px; -fx-font-weight: bold; }
 .button.im-zaehler { -fx-text-fill: -hsp-red; -fx-border-color: -hsp-red; }
+/* 0.4.0 (#11): Kopf des Spieltags */
+.button.zurueck-link { -fx-background-color: transparent; -fx-border-color: transparent; -fx-text-fill: -hsp-muted; -fx-padding: 2 6 2 0; -fx-font-weight: bold; }
+.button.zurueck-link:hover { -fx-text-fill: -hsp-navy; -fx-underline: true; }
+.werkzeugleiste { -fx-border-color: -hsp-line transparent transparent transparent; -fx-border-width: 1 0 0 0; -fx-padding: 10 0 0 0; }
+.kapsel { -fx-background-color: -hsp-pill; -fx-border-color: -hsp-pillB; -fx-background-radius: 999; -fx-border-radius: 999; -fx-padding: 2 4 2 10; -fx-min-height: 34; }
+.kapsel-trenner { -fx-background-color: -hsp-pillB; -fx-min-width: 1; -fx-pref-width: 1; -fx-max-width: 1; -fx-pref-height: 18; -fx-max-height: 18; }
+.button.kapsel-knopf { -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 4 10 4 10; }
+.button.kapsel-knopf:hover { -fx-background-color: -hsp-chip; }
+.check-box.schalter { -fx-font-weight: bold; -fx-padding: 0 6 0 0; }
+.check-box.schalter .box { -fx-background-color: -hsp-pillB; -fx-border-color: transparent; -fx-background-radius: 999; -fx-border-radius: 999; -fx-padding: 2 14 2 2; }
+.check-box.schalter .mark { -fx-shape: "M0,6 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0"; -fx-background-color: white; -fx-padding: 6; }
+.check-box.schalter:selected .box { -fx-background-color: -hsp-prim; -fx-padding: 2 2 2 14; }
+.check-box.schalter:selected .mark { -fx-background-color: white; }
+/* 0.4.0 (#12): kleine Überschrift über den Seiten im Zähler */
+.seiten-titel { -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: -hsp-muted; }

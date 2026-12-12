@@ -5,6 +5,15 @@ Mannschaftsspieltage im Tischtennis vorbereiten, die Aufstellung nach Wettspielo
 satzweise oder Punkt für Punkt erfassen und live auf den HTS-Live-Server übertragen. Am Ende entsteht der
 Spielbericht als PDF.
 
+## Neu in 0.4.0
+
+- Neuer Kopf beim Spieltag: „← Alle Spieltage“ als Link über dem Titel; darunter links die Reiter, rechts
+  „Spielbericht (PDF)“ und eine Gruppe aus Schalter „Live übertragen“, „Link kopieren“ und „QR-Code“.
+- Zähler: über den Namen klein „Spieler 1 / Spieler 2“ bzw. „Doppel 1 / Doppel 2“; die Namen stehen nur noch über dem
+  Stand und auf den großen +1-Knöpfen, „Erster Aufschlag“ und „Auszeit“ nennen die kurze Bezeichnung.
+- Aufschlag korrigierbar: „Erster Aufschlag“ bleibt auch nach dem ersten Punkt änderbar; der Aufschlag (Wechsel alle
+  2 Punkte, ab 10 : 10 nach jedem Punkt) wird ab dem aktuellen Stand neu berechnet.
+
 ## Neu in 0.3.0
 
 - Bis zu drei Spiele gleichzeitig „Punkt für Punkt“: Zählerkarten nebeneinander (Zähler 1 bis 3), in der Spielfolge
@@ -66,7 +75,7 @@ Die Daten liegen im Ordner „HSP“ im Benutzerordner (`spieltage.json`, `einst
    „läuft“ markieren, kampflos werten oder zurücksetzen.
 4. **Spielbericht (PDF)** speichern und unterschreiben lassen.
 5. Für die Live-Seite im Reiter **Webserver** Adresse und Ausrichter-Schlüssel eintragen, beim Spieltag
-   „Live übertragen“ ankreuzen und „Link kopieren“ weitergeben.
+   den Schalter „Live übertragen“ einschalten und „Link kopieren“ weitergeben.
 
 ## Lizenz
 

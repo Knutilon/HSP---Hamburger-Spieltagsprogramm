@@ -193,6 +193,21 @@ class ModellTest {
     }
 
     @Test
+    void aufschlagNachtraeglichKorrigieren() {
+        // 0.4.0: „Erster Aufschlag“ bleibt änderbar; der Aufschlag wird ab dem aktuellen Stand neu berechnet
+        Spiel s = new Spiel(1, new Spielsystem.Paarung(true, 1, 1));
+        s.ersterAufschlag = 'A';
+        s.punkt('A');
+        s.punkt('A');
+        s.punkt('B');
+        assertEquals('B', s.aufschlag());
+        s.ersterAufschlag = 'B';
+        assertEquals('A', s.aufschlag());
+        s.punkt('B');
+        assertEquals('B', s.aufschlag());
+    }
+
+    @Test
     void regelpruefung() {
         Spieltag t = sechser();
         t.gast.meldung.get(4).anwesend = false;

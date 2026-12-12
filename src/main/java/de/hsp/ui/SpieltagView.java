@@ -80,15 +80,22 @@ public final class SpieltagView {
     public Node wurzel() {
         ToggleGroup g = new ToggleGroup();
         Node seg = Ui.segmente(g, tabSpiel, tabAuf, tabLive);
-        Button zurueck = Ui.knopf("← Alle Spieltage", app::zeigeSpieltage);
+        // 0.4.0 (#11): Zurück-Link über dem Titel, darunter Werkzeugleiste: Reiter links, Aktionen und Live-Gruppe rechts
+        Button zurueck = Ui.knopf("← Alle Spieltage", app::zeigeSpieltage, "zurueck-link");
         VBox kopfText = new VBox(2, titel, zustand);
         HBox.setHgrow(kopfText, Priority.ALWAYS);
         kopfText.setMinWidth(0);
+        zustand.setWrapText(true);
         HBox kopfZeile = new HBox(16, kopfText, stand);
-        kopfZeile.setAlignment(Pos.CENTER_LEFT);
-        FlowPane oben = Ui.leiste(zurueck, seg, aktionen);
-        VBox kopf = new VBox(8, oben, kopfZeile);
-        kopf.setPadding(new Insets(14, 24, 6, 24));
+        kopfZeile.setAlignment(Pos.BOTTOM_LEFT);
+        aktionen.setAlignment(Pos.CENTER_RIGHT);
+        aktionen.setMinWidth(0);
+        HBox.setHgrow(aktionen, Priority.ALWAYS);
+        HBox werkzeug = new HBox(10, seg, aktionen);
+        werkzeug.setAlignment(Pos.CENTER_LEFT);
+        werkzeug.getStyleClass().add("werkzeugleiste");
+        VBox kopf = new VBox(8, zurueck, kopfZeile, werkzeug);
+        kopf.setPadding(new Insets(10, 24, 8, 24));
         wurzel.setTop(kopf);
         g.selectedToggleProperty().addListener((o, a, n) -> zeige());
         g.selectToggle(t.heim.meldung.isEmpty() && t.heim.name.isBlank() ? tabSpiel : t.gestartet ? tabLive : tabAuf);
@@ -123,6 +130,7 @@ public final class SpieltagView {
                 t.system().anzeige(), t.zustand(), "Sätze " + s[0] + " : " + s[1], "Bälle " + b[0] + " : " + b[1]));
         aktionen.getChildren().setAll(Ui.knopf("Spielbericht (PDF)", this::bericht));
         CheckBox liveCb = new CheckBox("Live übertragen");
+        liveCb.getStyleClass().add("schalter");
         liveCb.setSelected(t.live);
         liveCb.setMinWidth(Region.USE_PREF_SIZE);
         liveCb.selectedProperty().addListener((o, a, n) -> {
@@ -130,14 +138,22 @@ public final class SpieltagView {
             if (!n) app.liveAus(t);
             geaendert();
         });
-        aktionen.getChildren().add(liveCb);
+        HBox kapsel = new HBox(2, liveCb);
+        kapsel.setAlignment(Pos.CENTER_LEFT);
+        kapsel.getStyleClass().add("kapsel");
+        kapsel.setMinWidth(Region.USE_PREF_SIZE);
+        aktionen.getChildren().add(kapsel);
         if (t.live) {
             String link = app.liveLink(t);
             if (link.isEmpty()) {
-                aktionen.getChildren().add(Ui.label("Adresse des Live-Servers im Reiter „Webserver“ eintragen.", "muted"));
+                Label hinweis = Ui.label("Adresse des Live-Servers im Reiter „Webserver“ eintragen.", "muted");
+                hinweis.setWrapText(true);
+                aktionen.getChildren().add(hinweis);
             } else {
-                aktionen.getChildren().add(Ui.knopf("Link kopieren", () -> app.kopiere(link)));
-                aktionen.getChildren().add(Ui.knopf("QR-Code", () -> qrCode(link)));
+                Region trenner = new Region();
+                trenner.getStyleClass().add("kapsel-trenner");
+                kapsel.getChildren().addAll(trenner, Ui.knopf("Link kopieren", () -> app.kopiere(link), "kapsel-knopf"),
+                        Ui.knopf("QR-Code", () -> qrCode(link), "kapsel-knopf"));
             }
         }
     }
@@ -863,6 +879,9 @@ public final class SpieltagView {
         }
         String na = t.name(s, true);
         String nb = t.name(s, false);
+        // 0.4.0 (#12): kurze Bezeichnung als kleine Überschrift; Namen nur noch über dem Stand und auf den +1-Knöpfen
+        String ka = (s.paarung.doppel() ? "Doppel" : "Spieler") + " 1";
+        String kb = (s.paarung.doppel() ? "Doppel" : "Spieler") + " 2";
         Label kopf = Ui.label("Spiel " + s.nr + " · " + s.paarung.code() + (s.tisch.isBlank() ? "" : " · Tisch " + s.tisch), "h3");
         Label saetze = Ui.label("Satz " + (s.saetze.size() + 1) + (s.saetze.isEmpty() ? "" : " · Sätze " + s.saetzeText()), "muted");
         Label pa = Ui.fest(s.laufend == null ? "–" : String.valueOf(s.laufend[0]), kompakt ? "zaehler-klein" : "zaehler");
@@ -871,13 +890,15 @@ public final class SpieltagView {
         Button plusB = Ui.knopf("+1 " + nb, () -> punkt(s, 'B'), "prim", kompakt ? "mittel" : "gross");
         for (Button x : List.of(plusA, plusB)) {
             x.setWrapText(true);
+            x.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
+            x.setAlignment(Pos.CENTER);
             x.setMinWidth(0);
             x.setMaxWidth(Double.MAX_VALUE);
             x.setMinHeight(Region.USE_PREF_SIZE);
             HBox.setHgrow(x, Priority.ALWAYS);
         }
-        VBox seiteA = new VBox(4, nameMitZeichen(s, 'A', na, "h2"), pa);
-        VBox seiteB = new VBox(4, nameMitZeichen(s, 'B', nb, "h2"), pb);
+        VBox seiteA = new VBox(2, Ui.fest(ka.toUpperCase(), "seiten-titel"), nameMitZeichen(s, 'A', na, "h2"), pa);
+        VBox seiteB = new VBox(2, Ui.fest(kb.toUpperCase(), "seiten-titel"), nameMitZeichen(s, 'B', nb, "h2"), pb);
         seiteA.setAlignment(Pos.CENTER);
         seiteB.setAlignment(Pos.CENTER);
         HBox.setHgrow(seiteA, Priority.ALWAYS);
@@ -887,14 +908,13 @@ public final class SpieltagView {
         HBox knoepfe = new HBox(10, plusA, plusB);
 
         ToggleGroup g = new ToggleGroup();
-        ToggleButton ea = new ToggleButton(na);
-        ToggleButton eb = new ToggleButton(nb);
+        ToggleButton ea = new ToggleButton(ka);
+        ToggleButton eb = new ToggleButton(kb);
         HBox seg = Ui.segmente(g, ea, eb);
         if (s.ersterAufschlag == 'A') g.selectToggle(ea);
         else if (s.ersterAufschlag == 'B') g.selectToggle(eb);
-        boolean festgelegt = s.laufend != null && s.laufend[0] + s.laufend[1] > 0;
-        ea.setDisable(festgelegt);
-        eb.setDisable(festgelegt);
+        // 0.4.0: bleibt änderbar – bei einem Fehler umstellen, der Aufschlag wird ab dem aktuellen Stand neu berechnet
+        boolean begonnen = s.laufend != null && s.laufend[0] + s.laufend[1] > 0;
         g.selectedToggleProperty().addListener((o, a, n) -> {
             if (n == null) return;
             s.ersterAufschlag = n == ea ? 'A' : 'B';
@@ -903,14 +923,14 @@ public final class SpieltagView {
             fuelleFolge();
         });
         long jetzt = System.currentTimeMillis();
-        Button ausA = Ui.knopf("Auszeit " + na, () -> {
+        Button ausA = Ui.knopf("Auszeit " + ka, () -> {
             s.auszeit('A', System.currentTimeMillis());
             geaendert();
             fuelleZaehler();
             fuelleFolge();
         });
         ausA.setDisable(s.auszeitA > 0);
-        Button ausB = Ui.knopf("Auszeit " + nb, () -> {
+        Button ausB = Ui.knopf("Auszeit " + kb, () -> {
             s.auszeit('B', System.currentTimeMillis());
             geaendert();
             fuelleZaehler();
@@ -931,7 +951,9 @@ public final class SpieltagView {
             fuelleFolge();
         });
         FlowPane aufschlag = Ui.leiste(Ui.fest(kompakt ? "Erster Aufschlag:" : "Erster Aufschlag im Satz:"), seg);
-        if (!kompakt) aufschlag.getChildren().add(Ui.label(festgelegt ? "festgelegt mit dem ersten Punkt" : "wird mit dem ersten Punkt festgelegt", "muted"));
+        if (!kompakt) aufschlag.getChildren().add(Ui.label(begonnen
+                ? "bei einem Fehler umstellen – der Aufschlag wird ab dem aktuellen Stand neu berechnet"
+                : "danach Wechsel alle 2 Punkte, ab 10 : 10 nach jedem Punkt", "muted"));
         VBox k = Ui.karte(Ui.leiste(Ui.fest("● live · Zähler " + nr, "chip", "live"), kopf), saetze, stand, knoepfe, aufschlag,
                 Ui.leiste(ausA, ausB, zurueck, schliessen));
         k.getStyleClass().add("zaehler-karte");

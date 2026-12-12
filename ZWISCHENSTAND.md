@@ -1,12 +1,21 @@
 # ZWISCHENSTAND – HSP
 
-Stand 12.12.2026: Version 0.3.0.
+Stand 12.12.2026: Version 0.4.0.
 
 Bauen (Sitzung): `/home/claude/work/hsp-build.sh` (kompiliert gegen fat-linux, Tests mit JUnit-Ersatz),
 Pakete: `/home/claude/work/hsp-pack.sh x.y.z` (JREs aus den HTS-Paketvorlagen /home/claude/rel112),
 Version an drei Stellen: HspApp.VERSION, pom.xml, /home/claude/work/hsp-manifest.txt. Screenshots:
 /home/claude/work/hspshot/run.sh <Breite> <Höhe> l|d (Demo-Spieltag, Ausgabe in out/).
 Release-Link: `python3 -I /home/claude/work/relurl-hsp.py x.y.z`.
+
+## Umgesetzt in 0.4.0
+
+#11 Kopf des Spieltags (SpieltagView.wurzel: Zurück-Link-Knopf „zurueck-link“, Titelzeile, Werkzeugleiste mit
+Trennlinie; aktionen rechtsbündig, Kapsel „kapsel“ mit CheckBox als Schalter „schalter“ + Link kopieren/QR-Code);
+#12 Zähler: kleine Überschrift „Spieler/Doppel 1/2“ (.seiten-titel), Namen nur über dem Stand und auf +1 (zentriert,
+umbrechend), Erster Aufschlag/Auszeit mit kurzer Bezeichnung; #13 „Erster Aufschlag“ bleibt nach dem ersten Punkt
+änderbar (Spiel.aufschlag rechnet ab aktuellem Stand neu). Screenshots: Schritt „liveein“ (run.sh schreibt
+live.adresse). Tests 21. nuScore (#9) auf Wunsch des Nutzers nicht in 0.4.0, jetzt Feature-Sammlung 0.5.0.
 
 ## Umgesetzt in 0.3.0
 
@@ -35,7 +44,7 @@ Live-Erfassung Satzergebnis und Punkt für Punkt (Aufschlag, Auszeit, Punkt zur�
 Spielbericht-PDF (einheitliches A4-Layout); Live-Übertragung PUT/DELETE /api/spieltage/<ID> mit Nachholen von
 Löschungen (#1, nur Direktlink, keine Liste). Tests: 15 (Modell, Zufall 2000 Spieltage, PDF, Live mit Testserver).
 
-## Feature-Sammlung für 0.4.0
+## Feature-Sammlung für 0.5.0
 
 1. NUSCORE AUTOMATISCH AUSFÜLLEN (Nutzer 12.12.2026, Issue #9; laut Nutzer duldet der Verband das): Im Unter-Reiter
    „Spiel“ Felder „nuScore-Spielcode“ (bzw. Link zur Partie) und die PINs beider Mannschaften. HSP überträgt
@@ -48,6 +57,9 @@ Löschungen (#1, nur Direktlink, keine Liste). Tests: 15 (Modell, Zufall 2000 Sp
    Bricht die Automatisierung ab (nuScore geändert, offline), klare Meldung und Übertragungshilfe als Ersatz:
    Ansicht in nuScore-Reihenfolge zum Abtippen. Technik: Playwright/Chromium wäre zu groß fürs Paket – prüfen,
    ob JavaFX-WebView reicht (eingebettet, ohne Zusatz) oder der Standardbrowser mit Hilfsskript.
+
+## Erledigt aus der Feature-Sammlung 0.4.0 (Text zum Nachlesen)
+
 2. KOPF DES SPIELTAGS NEU ORDNEN (Nutzer 12.12.2026, Issue #11, Vorschlag im Design-Canvas): „Alle Spieltage“ als
    schlichter Zurück-Link oben links über dem Titel; Titel/Angaben links, Stand rechts wie bisher; darunter
    Werkzeugleiste mit Trennlinie: Reiter links, rechts „Spielbericht (PDF)“ und eine Kapsel „Live übertragen“
@@ -61,6 +73,7 @@ Löschungen (#1, nur Direktlink, keine Liste). Tests: 15 (Modell, Zufall 2000 Sp
    alle anderen Knöpfe nur mit der kurzen Bezeichnung: „Erster Aufschlag: Doppel 1 | Doppel 2“,
    „Auszeit Doppel 1“ / „Auszeit Doppel 2“ (Einzel: „Spieler 1/2“). Für 1–3 Zähler, hell und dunkel, 1093 × 614 und
    911 × 512 prüfen.
+4. (Fehler, Issue #13) „Erster Aufschlag“ nach dem ersten Punkt nicht mehr änderbar – jetzt korrigierbar.
 
 ## Erledigt aus der Feature-Sammlung 0.3.0 (Text zum Nachlesen)
 

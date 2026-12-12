@@ -50,7 +50,7 @@ import javafx.stage.Stage;
 
 /** HSP – Hamburger Spieltags-Programm: Hauptfenster mit den Reitern Spieltag, Webserver, Ausrichter und Programm. */
 public class HspApp extends Application {
-    public static final String VERSION = "0.3.0";
+    public static final String VERSION = "0.4.0";
 
     private final Speicher speicher = Speicher.standard();
     private final List<Spieltag> spieltage = new ArrayList<>();
