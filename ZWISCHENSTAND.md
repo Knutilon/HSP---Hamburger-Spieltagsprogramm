@@ -48,6 +48,12 @@ Löschungen (#1, nur Direktlink, keine Liste). Tests: 15 (Modell, Zufall 2000 Sp
    Bricht die Automatisierung ab (nuScore geändert, offline), klare Meldung und Übertragungshilfe als Ersatz:
    Ansicht in nuScore-Reihenfolge zum Abtippen. Technik: Playwright/Chromium wäre zu groß fürs Paket – prüfen,
    ob JavaFX-WebView reicht (eingebettet, ohne Zusatz) oder der Standardbrowser mit Hilfsskript.
+2. KOPF DES SPIELTAGS NEU ORDNEN (Nutzer 12.12.2026, Issue #11, Vorschlag im Design-Canvas): „Alle Spieltage“ als
+   schlichter Zurück-Link oben links über dem Titel; Titel/Angaben links, Stand rechts wie bisher; darunter
+   Werkzeugleiste mit Trennlinie: Reiter links, rechts „Spielbericht (PDF)“ und eine Kapsel „Live übertragen“
+   (Schalter statt Häkchen) | „Link kopieren“ | „QR-Code“ (ohne Live nur der Schalter; fehlt die Server-Adresse,
+   Hinweis daneben). Alles gleich hoch und mittig; bei Platzmangel rutscht die rechte Gruppe als Ganzes rechtsbündig
+   in die nächste Zeile, nichts mit „…“ kürzen. Prüfen bei 1093 × 614 und 911 × 512, hell und dunkel.
 
 ## Erledigt aus der Feature-Sammlung 0.3.0 (Text zum Nachlesen)
 
