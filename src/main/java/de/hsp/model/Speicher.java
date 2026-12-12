@@ -95,6 +95,8 @@ public final class Speicher {
             if (s.ersterAufschlag != 0) x.put("ersterAufschlag", String.valueOf(s.ersterAufschlag));
             if (s.auszeitA != 0) x.put("auszeitA", s.auszeitA);
             if (s.auszeitB != 0) x.put("auszeitB", s.auszeitB);
+            if (s.auszeitSeitA != 0) x.put("auszeitSeitA", s.auszeitSeitA);
+            if (s.auszeitSeitB != 0) x.put("auszeitSeitB", s.auszeitSeitB);
             if (s.begonnen) x.put("begonnen", true);
             if (!s.tisch.isEmpty()) x.put("tisch", s.tisch);
             if (s.kampflos != 0) x.put("kampflos", String.valueOf(s.kampflos));
@@ -169,6 +171,8 @@ public final class Speicher {
                 s.ersterAufschlag = ea.isEmpty() ? 0 : ea.charAt(0);
                 s.auszeitA = (int) num(x, "auszeitA");
                 s.auszeitB = (int) num(x, "auszeitB");
+                s.auszeitSeitA = num(x, "auszeitSeitA");
+                s.auszeitSeitB = num(x, "auszeitSeitB");
                 s.begonnen = bool(x, "begonnen");
                 s.tisch = str(x, "tisch", "");
                 String kl = str(x, "kampflos", "");

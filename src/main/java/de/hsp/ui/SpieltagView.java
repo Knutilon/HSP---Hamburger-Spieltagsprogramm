@@ -67,7 +67,10 @@ public final class SpieltagView {
     // Live-Erfassung
     private final VBox zaehlerBox = new VBox(10);
     private final VBox folgeBox = new VBox(0);
-    private Spiel aktiv;
+    /** 0.3.0 (#7): offene Zähler, höchstens drei. */
+    private final List<Spiel> aktive = new ArrayList<>();
+    static final int MAX_ZAEHLER = 3;
+    private javafx.animation.Timeline uhr;
 
     public SpieltagView(HspApp app, Spieltag t) {
         this.app = app;
@@ -96,7 +99,7 @@ public final class SpieltagView {
     private void zeige() {
         if (tabSpiel.isSelected()) wurzel.setCenter(Ui.scroll(spiel()));
         else if (tabAuf.isSelected()) wurzel.setCenter(Ui.scroll(aufstellung()));
-        else wurzel.setCenter(Ui.scroll(live()));
+        else wurzel.setCenter(live());
     }
 
     private void geaendert() {
@@ -134,8 +137,51 @@ public final class SpieltagView {
                 aktionen.getChildren().add(Ui.label("Adresse des Live-Servers im Reiter „Webserver“ eintragen.", "muted"));
             } else {
                 aktionen.getChildren().add(Ui.knopf("Link kopieren", () -> app.kopiere(link)));
+                aktionen.getChildren().add(Ui.knopf("QR-Code", () -> qrCode(link)));
             }
         }
+    }
+
+    /** 0.3.0 (#6): großer QR-Code zum Abscannen vom Bildschirm, dazu der A4-Aushang. */
+    private void qrCode(String link) {
+        de.hsp.web.QrCode q = de.hsp.web.QrCode.encode(link);
+        int n = q.size() + 8;
+        double modul = Math.max(4, Math.floor(360.0 / n));
+        javafx.scene.canvas.Canvas c = new javafx.scene.canvas.Canvas(n * modul, n * modul);
+        var gc = c.getGraphicsContext2D();
+        gc.setFill(javafx.scene.paint.Color.WHITE);
+        gc.fillRect(0, 0, c.getWidth(), c.getHeight());
+        gc.setFill(javafx.scene.paint.Color.BLACK);
+        for (int y = 0; y < q.size(); y++) {
+            for (int x = 0; x < q.size(); x++) {
+                if (q.get(x, y)) gc.fillRect((x + 4) * modul, (y + 4) * modul, modul, modul);
+            }
+        }
+        javafx.scene.control.Dialog<Void> d = new javafx.scene.control.Dialog<>();
+        d.setTitle("QR-Code zur Live-Seite");
+        d.initOwner(app.stage());
+        Label l = Ui.label(link, "h3");
+        Button aushang = Ui.knopf("QR-Code-Aushang (PDF)", () -> {
+            FileChooser fc = new FileChooser();
+            fc.setTitle("QR-Code-Aushang speichern");
+            fc.setInitialFileName(("QR-Code " + t.heim.name + " - " + t.gast.name).replaceAll("[\\\\/:*?\"<>|]", "").strip() + ".pdf");
+            fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("PDF", "*.pdf"));
+            File f = fc.showSaveDialog(app.stage());
+            if (f == null) return;
+            try {
+                de.hsp.report.QrAushang.schreibe(t, link, app.einstellung("ausrichter.name", ""), app.logo(), f.toPath());
+                app.getHostServices().showDocument(f.toURI().toString());
+            } catch (IOException | RuntimeException e) {
+                app.fehler("Der Aushang konnte nicht gespeichert werden: " + e.getMessage());
+            }
+        }, "prim");
+        VBox v = new VBox(12, c, l, Ui.leiste(aushang, Ui.knopf("Link kopieren", () -> app.kopiere(link))));
+        v.setAlignment(Pos.CENTER);
+        v.setPadding(new Insets(12));
+        d.getDialogPane().setContent(v);
+        d.getDialogPane().getButtonTypes().add(javafx.scene.control.ButtonType.CLOSE);
+        if (wurzel.getScene() != null) d.getDialogPane().getStylesheets().setAll(wurzel.getScene().getStylesheets());
+        d.showAndWait();
     }
 
     private void bericht() {
@@ -551,17 +597,74 @@ public final class SpieltagView {
         fuelleZaehler();
         Label hilfe = Ui.label("Sätze eingeben als „11:7“ oder kurz „7“ (Heim gewinnt 11:7) bzw. „-7“ (Gast gewinnt 7:11). "
                 + "„Weiteres“ › „läuft“ markiert ein begonnenes Spiel, „Punkt für Punkt“ öffnet den Zähler – jeder Punkt geht sofort an die Live-Seite.", "muted");
-        VBox v = new VBox(14, zaehlerBox, Ui.karte(Ui.label("Spielfolge", "h2"), hilfe, folgeBox));
-        v.setPadding(new Insets(6, 24, 24, 24));
+        // 0.3.0 (#8): Zähler bleiben oben stehen, nur die Spielfolge scrollt
+        VBox folgeKarte = Ui.karte(Ui.label("Spielfolge", "h2"), hilfe, folgeBox);
+        VBox liste = new VBox(folgeKarte);
+        liste.setPadding(new Insets(0, 24, 24, 24));
+        VBox oben = new VBox(10, zaehlerBox);
+        oben.setPadding(new Insets(6, 24, 10, 24));
+        // bei kleinem Fenster nehmen die Zähler höchstens gut die Hälfte der Höhe ein (dann scrollen sie selbst)
+        javafx.scene.control.ScrollPane obenScroll = new javafx.scene.control.ScrollPane(oben);
+        obenScroll.setFitToWidth(true);
+        obenScroll.setHbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.NEVER);
+        obenScroll.prefViewportHeightProperty().bind(oben.heightProperty());
+        obenScroll.maxHeightProperty().bind(wurzel.heightProperty().multiply(0.55));
+        obenScroll.setMinHeight(0);
+        BorderPane v = new BorderPane();
+        v.setTop(obenScroll);
+        v.setCenter(Ui.scroll(liste));
+        starteUhr();
         if (!t.gestartet) {
             VBox n = new VBox(6, Ui.label("Der Spieltag ist noch nicht gestartet.", "h2"),
                     Ui.label("Ergebnisse lassen sich trotzdem eintragen. Mit „Spieltag starten“ (Unter-Reiter „Aufstellung“) "
                             + "werden unbesetzte Plätze kampflos gewertet."),
                     Ui.leiste(Ui.knopf("Zur Aufstellung", () -> tabAuf.setSelected(true))));
             n.getStyleClass().add("note");
-            v.getChildren().add(0, n);
+            oben.getChildren().add(0, n);
         }
         return v;
+    }
+
+    /** 0.3.0 (#10): einmal je Sekunde den Auszeit-Countdown erneuern, solange eine Auszeit läuft. */
+    private void starteUhr() {
+        if (uhr != null) uhr.stop();
+        uhr = new javafx.animation.Timeline(new javafx.animation.KeyFrame(javafx.util.Duration.seconds(1), e -> {
+            if (wurzel.getScene() == null) {
+                uhr.stop();
+                return;
+            }
+            long jetzt = System.currentTimeMillis();
+            boolean laeuft = false;
+            for (Spiel x : aktive) laeuft |= x.auszeitRest('A', jetzt) > 0 || x.auszeitRest('B', jetzt) > 0
+                    || (x.auszeitSeitA != 0 && jetzt - x.auszeitSeitA < 62_000) || (x.auszeitSeitB != 0 && jetzt - x.auszeitSeitB < 62_000);
+            if (laeuft) fuelleZaehler();
+        }));
+        uhr.setCycleCount(javafx.animation.Animation.INDEFINITE);
+        uhr.play();
+    }
+
+    /** Name mit Aufschlagpunkt und Auszeit-Zeichen (Zähler und Spielfolge). */
+    private Node nameMitZeichen(Spiel s, char seite, String name, String klasse) {
+        HBox h = new HBox(6);
+        h.setAlignment(Pos.CENTER_LEFT);
+        h.setMaxWidth(Region.USE_PREF_SIZE);
+        h.setMinWidth(Region.USE_PREF_SIZE);
+        if (s.live()) {
+            Label dot = Ui.fest("●", "aufschlag");
+            dot.setVisible(s.aufschlag() == seite);
+            dot.setTooltip(new Tooltip("Aufschlag"));
+            h.getChildren().add(dot);
+        }
+        h.getChildren().add(Ui.fest(name, klasse));
+        long jetzt = System.currentTimeMillis();
+        int rest = s.auszeitRest(seite, jetzt);
+        int satz = seite == 'A' ? s.auszeitA : s.auszeitB;
+        if (rest > 0) {
+            h.getChildren().add(Ui.fest("⏱ Auszeit läuft " + rest / 60 + ":" + String.format("%02d", rest % 60), "auszeit-laeuft"));
+        } else if (satz > 0) {
+            h.getChildren().add(Ui.fest("Auszeit Satz " + satz, "auszeit"));
+        }
+        return h;
     }
 
     private void fuelleFolge() {
@@ -580,8 +683,8 @@ public final class SpieltagView {
             zellen.add(Ui.fest(s.paarung.code(), "ergebnis"));
             String nh = t.name(s, true);
             String ng = t.name(s, false);
-            zellen.add(Ui.fest(nh.isEmpty() ? "–" : nh));
-            zellen.add(Ui.fest(ng.isEmpty() ? "–" : ng));
+            zellen.add(nh.isEmpty() ? Ui.fest("–") : nameMitZeichen(s, 'A', nh, "x"));
+            zellen.add(ng.isEmpty() ? Ui.fest("–") : nameMitZeichen(s, 'B', ng, "x"));
             if (aus) {
                 Label l = Ui.fest("nicht ausgetragen (Spielende nach dem " + sieg + ". Punkt)", "muted");
                 g.add(zellen.get(0), 0, r);
@@ -631,12 +734,19 @@ public final class SpieltagView {
                 geaendert();
                 fuelleFolge();
             });
-            Button pfp = Ui.knopf("Punkt für Punkt", () -> {
-                aktiv = s;
+            int im = aktive.indexOf(s);
+            Button pfp = Ui.knopf(im >= 0 ? "im Zähler " + (im + 1) : "Punkt für Punkt", () -> {
+                if (aktive.contains(s) || aktive.size() >= MAX_ZAEHLER) return;
+                aktive.add(s);
                 fuelleZaehler();
                 fuelleFolge();
             });
-            pfp.setDisable(w != 0 || t.frei(s, true) || t.frei(s, false));
+            if (im >= 0) pfp.getStyleClass().add("im-zaehler");
+            boolean voll = im < 0 && aktive.size() >= MAX_ZAEHLER;
+            pfp.setDisable(w != 0 || t.frei(s, true) || t.frei(s, false) || voll);
+            if (voll) {
+                javafx.scene.control.Tooltip.install(pfp, new Tooltip("Höchstens drei Zähler gleichzeitig – erst einen schließen"));
+            }
             MenuButton mehr = new MenuButton("Weiteres");
             mehr.setMinWidth(Region.USE_PREF_SIZE);
             MenuItem kh = new MenuItem("Heim gewinnt kampflos");
@@ -647,7 +757,7 @@ public final class SpieltagView {
             zu.setOnAction(e -> {
                 if (app.frage("Ergebnis löschen?", "Spiel " + s.nr + " (" + s.paarung.code() + "): alle Sätze und Punkte werden gelöscht.", "Löschen")) {
                     s.zuruecksetzen();
-                    if (aktiv == s) aktiv = null;
+                    aktive.remove(s);
                     geaendert();
                     fuelleZaehler();
                     fuelleFolge();
@@ -678,7 +788,7 @@ public final class SpieltagView {
     private void kampflos(Spiel s, char seite) {
         s.zuruecksetzen();
         s.kampflos = seite;
-        if (aktiv == s) aktiv = null;
+        aktive.remove(s);
         geaendert();
         fuelleZaehler();
         fuelleFolge();
@@ -730,11 +840,22 @@ public final class SpieltagView {
 
     private void fuelleZaehler() {
         zaehlerBox.getChildren().clear();
-        Spiel s = aktiv;
-        if (s == null || t.sieger(s) != 0 && !s.live()) {
-            aktiv = null;
-            return;
+        aktive.removeIf(x -> t.sieger(x) != 0 && !x.live());
+        if (aktive.isEmpty()) return;
+        boolean kompakt = aktive.size() >= 3;
+        HBox reihe = new HBox(12);
+        for (int i = 0; i < aktive.size(); i++) {
+            Node k = zaehlerKarte(aktive.get(i), i + 1, kompakt);
+            HBox.setHgrow(k, Priority.ALWAYS);
+            reihe.getChildren().add(k);
         }
+        zaehlerBox.getChildren().add(reihe);
+        if (aktive.size() >= MAX_ZAEHLER) {
+            zaehlerBox.getChildren().add(Ui.label("Höchstens drei Zähler gleichzeitig – für ein weiteres Spiel erst einen Zähler schließen.", "muted"));
+        }
+    }
+
+    private Node zaehlerKarte(Spiel s, int nr, boolean kompakt) {
         if (s.laufend == null && s.siegerNachSaetzen() == 0) {
             s.laufend = new int[2];
             s.begonnen = true;
@@ -742,22 +863,28 @@ public final class SpieltagView {
         }
         String na = t.name(s, true);
         String nb = t.name(s, false);
-        Label kopf = Ui.label("Spiel " + s.nr + " · " + s.paarung.code() + " · " + na + " – " + nb
-                + (s.tisch.isBlank() ? "" : " · Tisch " + s.tisch), "h2");
-        Label saetze = Ui.label(s.saetze.isEmpty() ? "Satz 1" : "Sätze " + s.saetzeText() + " · Satz " + (s.saetze.size() + 1), "muted");
-        char auf = s.aufschlag();
-        Label pa = Ui.fest(s.laufend == null ? "–" : String.valueOf(s.laufend[0]), "zaehler");
-        Label pb = Ui.fest(s.laufend == null ? "–" : String.valueOf(s.laufend[1]), "zaehler");
-        Label aa = Ui.fest(auf == 'A' ? "● Aufschlag" : " ", "aufschlag");
-        Label ab = Ui.fest(auf == 'B' ? "● Aufschlag" : " ", "aufschlag");
-        Button plusA = Ui.knopf("+1 " + na, () -> punkt(s, 'A'), "prim", "gross");
-        Button plusB = Ui.knopf("+1 " + nb, () -> punkt(s, 'B'), "prim", "gross");
-        VBox seiteA = new VBox(6, Ui.label(na, "h2"), pa, aa, plusA);
-        VBox seiteB = new VBox(6, Ui.label(nb, "h2"), pb, ab, plusB);
+        Label kopf = Ui.label("Spiel " + s.nr + " · " + s.paarung.code() + (s.tisch.isBlank() ? "" : " · Tisch " + s.tisch), "h3");
+        Label saetze = Ui.label("Satz " + (s.saetze.size() + 1) + (s.saetze.isEmpty() ? "" : " · Sätze " + s.saetzeText()), "muted");
+        Label pa = Ui.fest(s.laufend == null ? "–" : String.valueOf(s.laufend[0]), kompakt ? "zaehler-klein" : "zaehler");
+        Label pb = Ui.fest(s.laufend == null ? "–" : String.valueOf(s.laufend[1]), kompakt ? "zaehler-klein" : "zaehler");
+        Button plusA = Ui.knopf("+1 " + na, () -> punkt(s, 'A'), "prim", kompakt ? "mittel" : "gross");
+        Button plusB = Ui.knopf("+1 " + nb, () -> punkt(s, 'B'), "prim", kompakt ? "mittel" : "gross");
+        for (Button x : List.of(plusA, plusB)) {
+            x.setWrapText(true);
+            x.setMinWidth(0);
+            x.setMaxWidth(Double.MAX_VALUE);
+            x.setMinHeight(Region.USE_PREF_SIZE);
+            HBox.setHgrow(x, Priority.ALWAYS);
+        }
+        VBox seiteA = new VBox(4, nameMitZeichen(s, 'A', na, "h2"), pa);
+        VBox seiteB = new VBox(4, nameMitZeichen(s, 'B', nb, "h2"), pb);
         seiteA.setAlignment(Pos.CENTER);
         seiteB.setAlignment(Pos.CENTER);
-        FlowPane seiten = new FlowPane(40, 12, seiteA, Ui.fest(":", "zaehler"), seiteB);
-        seiten.setAlignment(Pos.CENTER);
+        HBox.setHgrow(seiteA, Priority.ALWAYS);
+        HBox.setHgrow(seiteB, Priority.ALWAYS);
+        HBox stand = new HBox(8, seiteA, Ui.fest(":", kompakt ? "zaehler-klein" : "zaehler"), seiteB);
+        stand.setAlignment(Pos.CENTER);
+        HBox knoepfe = new HBox(10, plusA, plusB);
 
         ToggleGroup g = new ToggleGroup();
         ToggleButton ea = new ToggleButton(na);
@@ -773,49 +900,55 @@ public final class SpieltagView {
             s.ersterAufschlag = n == ea ? 'A' : 'B';
             geaendert();
             fuelleZaehler();
+            fuelleFolge();
         });
-        Label aufHinweis = Ui.label(festgelegt ? "festgelegt mit dem ersten Punkt" : "wird mit dem ersten Punkt festgelegt", "muted");
-
-        int satz = s.saetze.size() + 1;
-        Button ausA = Ui.knopf(s.auszeitA > 0 ? "Auszeit " + na + " genommen (Satz " + s.auszeitA + ")" : "Auszeit " + na, () -> {
-            s.auszeitA = satz;
+        long jetzt = System.currentTimeMillis();
+        Button ausA = Ui.knopf("Auszeit " + na, () -> {
+            s.auszeit('A', System.currentTimeMillis());
             geaendert();
             fuelleZaehler();
+            fuelleFolge();
         });
         ausA.setDisable(s.auszeitA > 0);
-        Button ausB = Ui.knopf(s.auszeitB > 0 ? "Auszeit " + nb + " genommen (Satz " + s.auszeitB + ")" : "Auszeit " + nb, () -> {
-            s.auszeitB = satz;
+        Button ausB = Ui.knopf("Auszeit " + nb, () -> {
+            s.auszeit('B', System.currentTimeMillis());
             geaendert();
             fuelleZaehler();
+            fuelleFolge();
         });
         ausB.setDisable(s.auszeitB > 0);
-        Button zurueck = Ui.knopf("Letzten Punkt zurück", () -> {
+        Button zurueck = Ui.knopf(kompakt ? "Punkt zurück" : "Letzten Punkt zurück", () -> {
             s.punktZurueck();
             geaendert();
             fuelleZaehler();
             fuelleFolge();
         });
-        Button schliessen = Ui.knopf("Zähler schließen", () -> {
-            if (s.laufend != null && s.laufend[0] + s.laufend[1] == 0) s.laufend = null;
-            aktiv = null;
+        Button schliessen = Ui.knopf(kompakt ? "Schließen" : "Zähler schließen", () -> {
+            if (s.laufend != null && s.laufend[0] + s.laufend[1] == 0 && s.saetze.isEmpty()) s.laufend = null;
+            aktive.remove(s);
             geaendert();
             fuelleZaehler();
             fuelleFolge();
         });
-        VBox k = Ui.karte(Ui.zeile(8, Ui.fest("● live", "chip", "live"), kopf), saetze, seiten,
-                Ui.leiste(Ui.fest("Erster Aufschlag im Satz:"), seg, aufHinweis),
+        FlowPane aufschlag = Ui.leiste(Ui.fest(kompakt ? "Erster Aufschlag:" : "Erster Aufschlag im Satz:"), seg);
+        if (!kompakt) aufschlag.getChildren().add(Ui.label(festgelegt ? "festgelegt mit dem ersten Punkt" : "wird mit dem ersten Punkt festgelegt", "muted"));
+        VBox k = Ui.karte(Ui.leiste(Ui.fest("● live · Zähler " + nr, "chip", "live"), kopf), saetze, stand, knoepfe, aufschlag,
                 Ui.leiste(ausA, ausB, zurueck, schliessen));
-        zaehlerBox.getChildren().add(k);
+        k.getStyleClass().add("zaehler-karte");
+        k.setMinWidth(260);
+        k.setPrefWidth(kompakt ? 330 : 480);
+        return k;
     }
 
     private void punkt(Spiel s, char seite) {
         s.punkt(seite);
         geaendert();
         if (s.siegerNachSaetzen() != 0) {
-            aktiv = null;
+            aktive.remove(s);
             app.meldung("Spiel " + s.nr + " beendet: " + s.saetzeA() + ":" + s.saetzeB() + " (" + s.saetzeText() + ").");
         }
         fuelleZaehler();
         fuelleFolge();
     }
+
 }

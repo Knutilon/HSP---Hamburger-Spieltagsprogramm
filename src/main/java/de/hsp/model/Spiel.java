@@ -26,6 +26,9 @@ public final class Spiel {
     /** Auszeit genommen: Satznummer (1-basiert) oder 0. */
     public int auszeitA;
     public int auszeitB;
+    /** 0.3.0 (#10): Zeitpunkt der Auszeit (Millisekunden seit 1970), 0 = keine. */
+    public long auszeitSeitA;
+    public long auszeitSeitB;
     /** Am Tisch begonnen, aber noch kein Ergebnis („läuft“). */
     public boolean begonnen;
     public String tisch = "";
@@ -108,8 +111,29 @@ public final class Spiel {
         punkte.setLength(0);
         ersterAufschlag = 0;
         auszeitA = auszeitB = 0;
+        auszeitSeitA = auszeitSeitB = 0;
         begonnen = false;
         kampflos = 0;
+    }
+
+    /** 0.3.0 (#10): Auszeit nehmen (eine je Seite und Spiel). */
+    public void auszeit(char seite, long jetzt) {
+        int satz = saetze.size() + 1;
+        if (seite == 'A' && auszeitA == 0) {
+            auszeitA = satz;
+            auszeitSeitA = jetzt;
+        } else if (seite == 'B' && auszeitB == 0) {
+            auszeitB = satz;
+            auszeitSeitB = jetzt;
+        }
+    }
+
+    /** 0.3.0 (#10): Restsekunden der laufenden Auszeit dieser Seite (0 = keine läuft). */
+    public int auszeitRest(char seite, long jetzt) {
+        long seit = seite == 'A' ? auszeitSeitA : auszeitSeitB;
+        if (seit == 0) return 0;
+        long rest = 60 - (jetzt - seit) / 1000;
+        return rest > 0 && rest <= 60 ? (int) rest : 0;
     }
 
     public boolean hatErgebnis() {

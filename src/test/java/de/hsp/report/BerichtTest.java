@@ -84,4 +84,30 @@ class BerichtTest {
         assertEquals("Heimspieler1", ((Map<?, ?>) sp.get(3)).get("heim"));
         assertEquals("https://x.de/spieltag/" + t.id, LiveServer.link("x.de/", t));
     }
+
+    @Test
+    void satzlisteUndAuszeitenImLiveStand() {
+        Spieltag t = beispiel(Spielsystem.SECHSER_PAARKREUZ);
+        Spiel s = t.spiele.get(0);
+        s.auszeit('B', 1_800_000_000_000L);
+        Map<?, ?> m = (Map<?, ?>) Json.lies(Json.schreibe(LiveServer.stand(t, "Verein")));
+        Map<?, ?> e = (Map<?, ?>) ((List<?>) m.get("spiele")).get(0);
+        assertEquals(4, ((List<?>) e.get("satzliste")).size());
+        assertEquals(List.of(11L, 8L), ((List<?>) e.get("satzliste")).get(0));
+        assertEquals(5L, e.get("auszeitB"), "nach 4 Sätzen ist Satz 5 dran");
+        assertEquals("2027-01-15T08:00:00Z", e.get("auszeitSeitB"));
+        assertNull(e.get("auszeitA"));
+    }
+
+    @Test
+    void qrAushang() throws Exception {
+        Spieltag t = beispiel(Spielsystem.SECHSER_PAARKREUZ);
+        Path p = Files.createTempFile("qr", ".pdf");
+        QrAushang.schreibe(t, "https://hts-livescoring.de/spieltag/" + t.id, "Verein", null, p);
+        try (PDDocument d = Loader.loadPDF(p.toFile())) {
+            String text = new PDFTextStripper().getText(d);
+            assertTrue(text.contains("Live-Ergebnisse"));
+            assertTrue(text.contains(t.id));
+        }
+    }
 }

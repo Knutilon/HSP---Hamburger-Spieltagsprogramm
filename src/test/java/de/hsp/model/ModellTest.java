@@ -250,4 +250,17 @@ class ModellTest {
         assertTrue(t.aufdeckenFallsNoetig());
         assertTrue(t.doppelAufgedeckt);
     }
+
+    @Test
+    void auszeitNurEinmalUndCountdown() {
+        Spiel s = new Spiel(1, new Spielsystem.Paarung(false, 1, 1));
+        s.auszeit('A', 1000);
+        s.auszeit('A', 50_000);
+        assertEquals(1, s.auszeitA);
+        assertEquals(1000, s.auszeitSeitA);
+        assertEquals(60, s.auszeitRest('A', 1000));
+        assertEquals(15, s.auszeitRest('A', 46_000));
+        assertEquals(0, s.auszeitRest('A', 62_000));
+        assertEquals(0, s.auszeitRest('B', 2000));
+    }
 }

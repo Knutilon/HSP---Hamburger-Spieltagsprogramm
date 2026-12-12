@@ -1,12 +1,20 @@
 # ZWISCHENSTAND – HSP
 
-Stand 11.12.2026: Version 0.2.0.
+Stand 12.12.2026: Version 0.3.0.
 
 Bauen (Sitzung): `/home/claude/work/hsp-build.sh` (kompiliert gegen fat-linux, Tests mit JUnit-Ersatz),
 Pakete: `/home/claude/work/hsp-pack.sh x.y.z` (JREs aus den HTS-Paketvorlagen /home/claude/rel112),
 Version an drei Stellen: HspApp.VERSION, pom.xml, /home/claude/work/hsp-manifest.txt. Screenshots:
 /home/claude/work/hspshot/run.sh <Breite> <Höhe> l|d (Demo-Spieltag, Ausgabe in out/).
 Release-Link: `python3 -I /home/claude/work/relurl-hsp.py x.y.z`.
+
+## Umgesetzt in 0.3.0
+
+#7 bis zu drei Zähler (SpieltagView.aktive, MAX_ZAEHLER = 3, kompakte Karten ab drei); #8 Zähler oben fest (eigene
+ScrollPane, höchstens 55 % der Höhe), Spielfolge scrollt; #10 HSP-Teil: Spiel.auszeit/auszeitRest/auszeitSeitA/B
+(gespeichert), Countdown per Timeline, Aufschlagpunkt und Auszeit-Zeichen in Zähler und Spielfolge, Live-JSON auszeitA/B
++ auszeitSeitA/B; #6 QR-Code (de.hsp.web.QrCode aus HTS, Dialog mit Canvas, report.QrAushang A4); #5 HSP-Teil:
+Live-JSON „satzliste“. Anzeige auf der Live-Seite (#5, #10, Farben) baut HTS (HTS-Feature-Sammlung 3–5). Tests 20.
 
 ## Umgesetzt in 0.2.0
 
@@ -27,9 +35,54 @@ Live-Erfassung Satzergebnis und Punkt für Punkt (Aufschlag, Auszeit, Punkt zur�
 Spielbericht-PDF (einheitliches A4-Layout); Live-Übertragung PUT/DELETE /api/spieltage/<ID> mit Nachholen von
 Löschungen (#1, nur Direktlink, keine Liste). Tests: 15 (Modell, Zufall 2000 Spieltage, PDF, Live mit Testserver).
 
-## Feature-Sammlung für 0.3.0
+## Feature-Sammlung für 0.4.0
 
+1. NUSCORE AUTOMATISCH AUSFÜLLEN (Nutzer 12.12.2026, Issue #9; laut Nutzer duldet der Verband das): Im Unter-Reiter
+   „Spiel“ Felder „nuScore-Spielcode“ (bzw. Link zur Partie) und die PINs beider Mannschaften. HSP überträgt
+   Aufstellung und Ergebnisse per eingebautem Browser (Automatisierung der nuScore-Web-App wie ein Mensch: Spielcode
+   laden, PIN, Aufstellung wählen, Sätze je Spiel eintragen) – laufend oder nach Spielende. ABSENDEN/UNTERSCHREIBEN
+   BLEIBT BEIM MENSCHEN: nach Spielende Knopf „nuScore zum Unterschreiben aufrufen“ öffnet die ausgefüllte Partie im
+   Browser, beide Mannschaftsführer prüfen und unterschreiben dort selbst. PINs nur vorübergehend: verschlüsselt bzw.
+   nur im Arbeitsspeicher/separater Datei bis Spielende, danach automatisch gelöscht (nie in spieltage.json, nie im
+   Spielbericht, nie an den Live-Server). Namensabgleich mit der nuScore-Meldung (bei Abweichung nachfragen).
+   Bricht die Automatisierung ab (nuScore geändert, offline), klare Meldung und Übertragungshilfe als Ersatz:
+   Ansicht in nuScore-Reihenfolge zum Abtippen. Technik: Playwright/Chromium wäre zu groß fürs Paket – prüfen,
+   ob JavaFX-WebView reicht (eingebettet, ohne Zusatz) oder der Standardbrowser mit Hilfsskript.
 
+## Erledigt aus der Feature-Sammlung 0.3.0 (Text zum Nachlesen)
+
+1. LIVE-SEITE: SÄTZE WIE BEI HTS ALS SPIELKARTE (Nutzer 11.12.2026, Issue #5): Statt „11:5, 11:3“ als Text je Spiel
+   eine Karte wie auf der HTS-Live-Seite – Heim und Gast untereinander, Sieger hellgrün/fett, je Satz eine Spalte
+   (gewonnene Punkte fett), rechts die Sätze groß; Fußzeile „Spiel n · A1 – B2“ bzw. „läuft · Tisch n“ / „● live ·
+   Satz 3“ mit aktuellem Punktstand als rote Spalte und Aufschlag ●; kampflos/nicht ausgetragen entsprechend. Handy:
+   Karten untereinander; Desktop: Karten im Raster (oder Tabelle mit Satzspalten). HSP schickt zusätzlich
+   "satzliste":[[11,5],…]; die Seite selbst baut HTS (de.hts.web.Spieltage) – Eintrag auch in der HTS-Feature-Sammlung.
+2. QR-CODE FÜR DEN LIVE-LINK (Nutzer 11.12.2026, Issue #6): Beim geöffneten Spieltag neben „Link kopieren“ ein Knopf
+   „QR-Code“ – Fenster mit großem QR-Code des Direktlinks (zum Abscannen vom Bildschirm) und „QR-Code-Aushang (PDF)“:
+   A4-Blatt mit großem QR-Code, Heim – Gast, Liga/Spieltag, Datum, Adresse als Text und Logo des Ausrichters, zum
+   Aushängen in der Halle (wie der QR-Code-Aushang in HTS). QR-Erzeugung ohne neue Bibliothek: de.hts.web.QrCode aus
+   HTS übernehmen (gleiche Lizenz). Nur sichtbar, wenn „Live übertragen“ an und die Adresse eingetragen ist.
+3. BIS ZU DREI ZÄHLER GLEICHZEITIG (Nutzer 12.12.2026, Issue #7, Entwürfe „4 · Vorschlag: zwei Zähler“ und „4 ·
+   Vorschlag: drei Zähler“ im Design-Canvas, beide gutgeheißen): Bis zu DREI Spiele „Punkt für Punkt“ zugleich (drei
+   Tische), mehr nicht. Bei drei Zählern kompaktere Karten (Knöpfe „Punkt zurück“, „Schließen“). Zwei Zählerkarten nebeneinander
+   (bei schmalem Fenster untereinander), je mit „● live · Zähler 1/2“, Spiel/Paarung/Tisch, Satz und Sätzen,
+   großem Punktstand mit Aufschlagpunkt, „+1 Name“, Auszeit je Seite, „Letzten Punkt zurück“, „Zähler schließen“.
+   In der Spielfolge zeigen beide Spiele rot „im Zähler 1/2“ mit Punktstand; sind beide Zähler belegt, ist
+   „Punkt für Punkt“ bei den übrigen Spielen gesperrt, sobald drei Zähler offen sind (Hinweis „erst einen Zähler
+   schließen“). Beide Zähler
+   übertragen jeden Punkt sofort.
+4. SPIELFOLGE SCROLLT FÜR SICH (Nutzer 12.12.2026, Issue #8): Während ein oder zwei Zähler offen sind, bleiben die
+   Zähler oben stehen und nur die Spielfolge darunter scrollt (eigene Scrollleiste), damit man beim Erfassen
+   die übrigen Spiele sehen und bedienen kann, ohne die Zähler aus dem Blick zu verlieren.
+6. AUFSCHLAG UND AUSZEITEN AUF DER LIVE-SEITE (Nutzer 12.12.2026, Issue #10, Entwurf „5 · Vorschlag: Aufschlag und
+   Auszeiten auf der Live-Seite“ im Design-Canvas): In der Spielkarte (#5) grüner Punkt vor dem Namen, der gerade
+   aufschlägt; „Auszeit Satz n“ als umrandetes Zeichen am Namen (bleibt bis Spielende); während der laufenden Minute
+   orange gefüllt „⏱ Auszeit läuft“. HSP schickt zusätzlich je Seite auszeit (Satz) und den Zeitpunkt (auszeitSeit,
+   ISO-Zeit), den Aufschlag schickt es schon. Die Anzeige baut der HTS-Live-Server (Eintrag in der HTS-Feature-Sammlung).
+   Ergänzung (Nutzer 12.12.2026): AUCH IN HSP AUF DER ERFASSUNGSSEITE (Live-Erfassung) gleich darstellen – in den
+   Zählerkarten grüner Aufschlagpunkt am Namen, nach „Auszeit …“ 60 Sekunden „⏱ Auszeit läuft 0:47“ (Countdown, orange),
+   danach „Auszeit Satz n“ umrandet am Namen; in der Spielfolge bei den live erfassten Spielen ebenfalls Aufschlagpunkt
+   und Auszeit-Zeichen neben den Namen.
 
 ## Erledigt aus der Feature-Sammlung 0.2.0 (Text zum Nachlesen)
 
@@ -106,46 +159,3 @@ Spielformulare umgesetzt in 0.2.0; Live-Seite auf dem Server seit HTS 1.19.0.
    ersten Doppels (läuft, Punkt für Punkt, Satz eingetragen) bzw. bei „Spieltag starten“ deckt HSP beide
    Doppelaufstellungen automatisch auf (Hinweis in der Statuszeile); „Beide aufdecken“ bleibt auch nach Sperre der
    Doppel möglich; „Spieltag starten“ weist darauf hin, wenn noch nicht aufgedeckt ist.
-1. LIVE-SEITE: SÄTZE WIE BEI HTS ALS SPIELKARTE (Nutzer 11.12.2026, Issue #5): Statt „11:5, 11:3“ als Text je Spiel
-   eine Karte wie auf der HTS-Live-Seite – Heim und Gast untereinander, Sieger hellgrün/fett, je Satz eine Spalte
-   (gewonnene Punkte fett), rechts die Sätze groß; Fußzeile „Spiel n · A1 – B2“ bzw. „läuft · Tisch n“ / „● live ·
-   Satz 3“ mit aktuellem Punktstand als rote Spalte und Aufschlag ●; kampflos/nicht ausgetragen entsprechend. Handy:
-   Karten untereinander; Desktop: Karten im Raster (oder Tabelle mit Satzspalten). HSP schickt zusätzlich
-   "satzliste":[[11,5],…]; die Seite selbst baut HTS (de.hts.web.Spieltage) – Eintrag auch in der HTS-Feature-Sammlung.
-2. QR-CODE FÜR DEN LIVE-LINK (Nutzer 11.12.2026, Issue #6): Beim geöffneten Spieltag neben „Link kopieren“ ein Knopf
-   „QR-Code“ – Fenster mit großem QR-Code des Direktlinks (zum Abscannen vom Bildschirm) und „QR-Code-Aushang (PDF)“:
-   A4-Blatt mit großem QR-Code, Heim – Gast, Liga/Spieltag, Datum, Adresse als Text und Logo des Ausrichters, zum
-   Aushängen in der Halle (wie der QR-Code-Aushang in HTS). QR-Erzeugung ohne neue Bibliothek: de.hts.web.QrCode aus
-   HTS übernehmen (gleiche Lizenz). Nur sichtbar, wenn „Live übertragen“ an und die Adresse eingetragen ist.
-3. BIS ZU DREI ZÄHLER GLEICHZEITIG (Nutzer 12.12.2026, Issue #7, Entwürfe „4 · Vorschlag: zwei Zähler“ und „4 ·
-   Vorschlag: drei Zähler“ im Design-Canvas, beide gutgeheißen): Bis zu DREI Spiele „Punkt für Punkt“ zugleich (drei
-   Tische), mehr nicht. Bei drei Zählern kompaktere Karten (Knöpfe „Punkt zurück“, „Schließen“). Zwei Zählerkarten nebeneinander
-   (bei schmalem Fenster untereinander), je mit „● live · Zähler 1/2“, Spiel/Paarung/Tisch, Satz und Sätzen,
-   großem Punktstand mit Aufschlagpunkt, „+1 Name“, Auszeit je Seite, „Letzten Punkt zurück“, „Zähler schließen“.
-   In der Spielfolge zeigen beide Spiele rot „im Zähler 1/2“ mit Punktstand; sind beide Zähler belegt, ist
-   „Punkt für Punkt“ bei den übrigen Spielen gesperrt, sobald drei Zähler offen sind (Hinweis „erst einen Zähler
-   schließen“). Beide Zähler
-   übertragen jeden Punkt sofort.
-4. SPIELFOLGE SCROLLT FÜR SICH (Nutzer 12.12.2026, Issue #8): Während ein oder zwei Zähler offen sind, bleiben die
-   Zähler oben stehen und nur die Spielfolge darunter scrollt (eigene Scrollleiste), damit man beim Erfassen
-   die übrigen Spiele sehen und bedienen kann, ohne die Zähler aus dem Blick zu verlieren.
-5. NUSCORE AUTOMATISCH AUSFÜLLEN (Nutzer 12.12.2026, Issue #9; laut Nutzer duldet der Verband das): Im Unter-Reiter
-   „Spiel“ Felder „nuScore-Spielcode“ (bzw. Link zur Partie) und die PINs beider Mannschaften. HSP überträgt
-   Aufstellung und Ergebnisse per eingebautem Browser (Automatisierung der nuScore-Web-App wie ein Mensch: Spielcode
-   laden, PIN, Aufstellung wählen, Sätze je Spiel eintragen) – laufend oder nach Spielende. ABSENDEN/UNTERSCHREIBEN
-   BLEIBT BEIM MENSCHEN: nach Spielende Knopf „nuScore zum Unterschreiben aufrufen“ öffnet die ausgefüllte Partie im
-   Browser, beide Mannschaftsführer prüfen und unterschreiben dort selbst. PINs nur vorübergehend: verschlüsselt bzw.
-   nur im Arbeitsspeicher/separater Datei bis Spielende, danach automatisch gelöscht (nie in spieltage.json, nie im
-   Spielbericht, nie an den Live-Server). Namensabgleich mit der nuScore-Meldung (bei Abweichung nachfragen).
-   Bricht die Automatisierung ab (nuScore geändert, offline), klare Meldung und Übertragungshilfe als Ersatz:
-   Ansicht in nuScore-Reihenfolge zum Abtippen. Technik: Playwright/Chromium wäre zu groß fürs Paket – prüfen,
-   ob JavaFX-WebView reicht (eingebettet, ohne Zusatz) oder der Standardbrowser mit Hilfsskript.
-6. AUFSCHLAG UND AUSZEITEN AUF DER LIVE-SEITE (Nutzer 12.12.2026, Issue #10, Entwurf „5 · Vorschlag: Aufschlag und
-   Auszeiten auf der Live-Seite“ im Design-Canvas): In der Spielkarte (#5) grüner Punkt vor dem Namen, der gerade
-   aufschlägt; „Auszeit Satz n“ als umrandetes Zeichen am Namen (bleibt bis Spielende); während der laufenden Minute
-   orange gefüllt „⏱ Auszeit läuft“. HSP schickt zusätzlich je Seite auszeit (Satz) und den Zeitpunkt (auszeitSeit,
-   ISO-Zeit), den Aufschlag schickt es schon. Die Anzeige baut der HTS-Live-Server (Eintrag in der HTS-Feature-Sammlung).
-   Ergänzung (Nutzer 12.12.2026): AUCH IN HSP AUF DER ERFASSUNGSSEITE (Live-Erfassung) gleich darstellen – in den
-   Zählerkarten grüner Aufschlagpunkt am Namen, nach „Auszeit …“ 60 Sekunden „⏱ Auszeit läuft 0:47“ (Countdown, orange),
-   danach „Auszeit Satz n“ umrandet am Namen; in der Spielfolge bei den live erfassten Spielen ebenfalls Aufschlagpunkt
-   und Auszeit-Zeichen neben den Namen.

@@ -5,6 +5,17 @@ Mannschaftsspieltage im Tischtennis vorbereiten, die Aufstellung nach Wettspielo
 satzweise oder Punkt für Punkt erfassen und live auf den HTS-Live-Server übertragen. Am Ende entsteht der
 Spielbericht als PDF.
 
+## Neu in 0.3.0
+
+- Bis zu drei Spiele gleichzeitig „Punkt für Punkt“: Zählerkarten nebeneinander (Zähler 1 bis 3), in der Spielfolge
+  „im Zähler 1 … 3“; mehr als drei gleichzeitig sind gesperrt.
+- Die Zähler bleiben oben stehen, nur die Spielfolge darunter scrollt (bei kleinem Fenster nehmen die Zähler höchstens
+  gut die Hälfte der Höhe ein).
+- Aufschlag und Auszeiten: grüner Aufschlagpunkt am Namen, nach „Auszeit …“ eine Minute Countdown „Auszeit läuft“,
+  danach „Auszeit Satz n“ – im Zähler und in der Spielfolge; beides geht auch an die Live-Seite.
+- QR-Code zum Live-Link: Knopf „QR-Code“ beim Spieltag, dazu ein A4-Aushang (PDF) für die Halle.
+- An die Live-Seite gehen die Sätze zusätzlich als Liste (für die Spielkarten auf dem Live-Server).
+
 ## Neu in 0.2.0
 
 - Spielbericht nach den Spielformularen: HTTV-Spielformular (hoch) für Sechser-Paarkreuz, Vierer-Paarkreuz und

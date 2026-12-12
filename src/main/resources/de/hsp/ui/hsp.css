@@ -95,3 +95,11 @@
 .warn-mark { -fx-background-color: #b7791f; -fx-text-fill: white; -fx-background-radius: 999; -fx-min-width: 18px; -fx-min-height: 18px;
              -fx-alignment: center; -fx-font-size: 11px; -fx-font-weight: bold; }
 .tooltip { -fx-font-size: 12px; }
+/* 0.3.0: mehrere Zähler, Aufschlag und Auszeiten */
+.zaehler-klein { -fx-font-size: 38px; -fx-font-weight: bold; -fx-text-fill: -hsp-navy; }
+.button.mittel { -fx-font-size: 16px; -fx-min-height: 46px; -fx-pref-height: 46px; -fx-padding: 0 12 0 12; }
+.button.gross { -fx-padding: 0 16 0 16; }
+.zaehler-karte { -fx-border-color: -hsp-red transparent transparent transparent; -fx-border-width: 4 0 0 0; -fx-border-radius: 14 14 0 0; }
+.auszeit { -fx-text-fill: -hsp-muted; -fx-border-color: -hsp-muted; -fx-border-radius: 6; -fx-padding: 1 6 1 6; -fx-font-size: 11px; -fx-font-weight: bold; }
+.auszeit-laeuft { -fx-background-color: #b7791f; -fx-text-fill: white; -fx-background-radius: 999; -fx-padding: 2 8 2 8; -fx-font-size: 11px; -fx-font-weight: bold; }
+.button.im-zaehler { -fx-text-fill: -hsp-red; -fx-border-color: -hsp-red; }

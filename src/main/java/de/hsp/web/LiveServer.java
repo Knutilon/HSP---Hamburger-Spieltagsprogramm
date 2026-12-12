@@ -148,6 +148,17 @@ public final class LiveServer {
             e.put("heim", verdeckt ? "" : t.name(x, true));
             e.put("gast", verdeckt ? "" : t.name(x, false));
             e.put("saetze", x.saetzeText());
+            List<Object> sl = new ArrayList<>();                                   // 0.3.0 (#5): Sätze als Liste
+            for (int[] st : x.saetze) sl.add(List.of(st[0], st[1]));
+            e.put("satzliste", sl);
+            if (x.auszeitA != 0) {                                                 // 0.3.0 (#10): Auszeiten
+                e.put("auszeitA", x.auszeitA);
+                e.put("auszeitSeitA", java.time.Instant.ofEpochMilli(x.auszeitSeitA).toString());
+            }
+            if (x.auszeitB != 0) {
+                e.put("auszeitB", x.auszeitB);
+                e.put("auszeitSeitB", java.time.Instant.ofEpochMilli(x.auszeitSeitB).toString());
+            }
             char w = t.sieger(x);
             e.put("ergebnis", w == 0 ? "" : t.kampflosGewertet(x) ? (w == 'A' ? "3:0" : "0:3") : x.saetzeA() + ":" + x.saetzeB());
             e.put("kampflos", w != 0 && t.kampflosGewertet(x));
