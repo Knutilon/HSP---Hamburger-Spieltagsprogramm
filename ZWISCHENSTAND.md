@@ -145,3 +145,7 @@ Spielformulare umgesetzt in 0.2.0; Live-Seite auf dem Server seit HTS 1.19.0.
    aufschlägt; „Auszeit Satz n“ als umrandetes Zeichen am Namen (bleibt bis Spielende); während der laufenden Minute
    orange gefüllt „⏱ Auszeit läuft“. HSP schickt zusätzlich je Seite auszeit (Satz) und den Zeitpunkt (auszeitSeit,
    ISO-Zeit), den Aufschlag schickt es schon. Die Anzeige baut der HTS-Live-Server (Eintrag in der HTS-Feature-Sammlung).
+   Ergänzung (Nutzer 12.12.2026): AUCH IN HSP AUF DER ERFASSUNGSSEITE (Live-Erfassung) gleich darstellen – in den
+   Zählerkarten grüner Aufschlagpunkt am Namen, nach „Auszeit …“ 60 Sekunden „⏱ Auszeit läuft 0:47“ (Countdown, orange),
+   danach „Auszeit Satz n“ umrandet am Namen; in der Spielfolge bei den live erfassten Spielen ebenfalls Aufschlagpunkt
+   und Auszeit-Zeichen neben den Namen.
