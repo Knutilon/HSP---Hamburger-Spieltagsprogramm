@@ -129,3 +129,14 @@ Spielformulare umgesetzt in 0.2.0; Live-Seite auf dem Server seit HTS 1.19.0.
 4. SPIELFOLGE SCROLLT FÜR SICH (Nutzer 12.12.2026, Issue #8): Während ein oder zwei Zähler offen sind, bleiben die
    Zähler oben stehen und nur die Spielfolge darunter scrollt (eigene Scrollleiste), damit man beim Erfassen
    die übrigen Spiele sehen und bedienen kann, ohne die Zähler aus dem Blick zu verlieren.
+5. NUSCORE AUTOMATISCH AUSFÜLLEN (Nutzer 12.12.2026, Issue #9; laut Nutzer duldet der Verband das): Im Unter-Reiter
+   „Spiel“ Felder „nuScore-Spielcode“ (bzw. Link zur Partie) und die PINs beider Mannschaften. HSP überträgt
+   Aufstellung und Ergebnisse per eingebautem Browser (Automatisierung der nuScore-Web-App wie ein Mensch: Spielcode
+   laden, PIN, Aufstellung wählen, Sätze je Spiel eintragen) – laufend oder nach Spielende. ABSENDEN/UNTERSCHREIBEN
+   BLEIBT BEIM MENSCHEN: nach Spielende Knopf „nuScore zum Unterschreiben aufrufen“ öffnet die ausgefüllte Partie im
+   Browser, beide Mannschaftsführer prüfen und unterschreiben dort selbst. PINs nur vorübergehend: verschlüsselt bzw.
+   nur im Arbeitsspeicher/separater Datei bis Spielende, danach automatisch gelöscht (nie in spieltage.json, nie im
+   Spielbericht, nie an den Live-Server). Namensabgleich mit der nuScore-Meldung (bei Abweichung nachfragen).
+   Bricht die Automatisierung ab (nuScore geändert, offline), klare Meldung und Übertragungshilfe als Ersatz:
+   Ansicht in nuScore-Reihenfolge zum Abtippen. Technik: Playwright/Chromium wäre zu groß fürs Paket – prüfen,
+   ob JavaFX-WebView reicht (eingebettet, ohne Zusatz) oder der Standardbrowser mit Hilfsskript.
