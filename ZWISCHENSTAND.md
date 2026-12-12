@@ -140,3 +140,8 @@ Spielformulare umgesetzt in 0.2.0; Live-Seite auf dem Server seit HTS 1.19.0.
    Bricht die Automatisierung ab (nuScore geändert, offline), klare Meldung und Übertragungshilfe als Ersatz:
    Ansicht in nuScore-Reihenfolge zum Abtippen. Technik: Playwright/Chromium wäre zu groß fürs Paket – prüfen,
    ob JavaFX-WebView reicht (eingebettet, ohne Zusatz) oder der Standardbrowser mit Hilfsskript.
+6. AUFSCHLAG UND AUSZEITEN AUF DER LIVE-SEITE (Nutzer 12.12.2026, Issue #10, Entwurf „5 · Vorschlag: Aufschlag und
+   Auszeiten auf der Live-Seite“ im Design-Canvas): In der Spielkarte (#5) grüner Punkt vor dem Namen, der gerade
+   aufschlägt; „Auszeit Satz n“ als umrandetes Zeichen am Namen (bleibt bis Spielende); während der laufenden Minute
+   orange gefüllt „⏱ Auszeit läuft“. HSP schickt zusätzlich je Seite auszeit (Satz) und den Zeitpunkt (auszeitSeit,
+   ISO-Zeit), den Aufschlag schickt es schon. Die Anzeige baut der HTS-Live-Server (Eintrag in der HTS-Feature-Sammlung).
