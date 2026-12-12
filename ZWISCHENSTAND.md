@@ -117,12 +117,14 @@ Spielformulare umgesetzt in 0.2.0; Live-Seite auf dem Server seit HTS 1.19.0.
    A4-Blatt mit großem QR-Code, Heim – Gast, Liga/Spieltag, Datum, Adresse als Text und Logo des Ausrichters, zum
    Aushängen in der Halle (wie der QR-Code-Aushang in HTS). QR-Erzeugung ohne neue Bibliothek: de.hts.web.QrCode aus
    HTS übernehmen (gleiche Lizenz). Nur sichtbar, wenn „Live übertragen“ an und die Adresse eingetragen ist.
-3. ZWEI ZÄHLER GLEICHZEITIG (Nutzer 12.12.2026, Issue #7, Entwurf „4 · Vorschlag: zwei Zähler gleichzeitig“ im
-   Design-Canvas): Bis zu zwei Spiele „Punkt für Punkt“ zugleich (zwei Tische). Zwei Zählerkarten nebeneinander
+3. BIS ZU DREI ZÄHLER GLEICHZEITIG (Nutzer 12.12.2026, Issue #7, Entwürfe „4 · Vorschlag: zwei Zähler“ und „4 ·
+   Vorschlag: drei Zähler“ im Design-Canvas, beide gutgeheißen): Bis zu DREI Spiele „Punkt für Punkt“ zugleich (drei
+   Tische), mehr nicht. Bei drei Zählern kompaktere Karten (Knöpfe „Punkt zurück“, „Schließen“). Zwei Zählerkarten nebeneinander
    (bei schmalem Fenster untereinander), je mit „● live · Zähler 1/2“, Spiel/Paarung/Tisch, Satz und Sätzen,
    großem Punktstand mit Aufschlagpunkt, „+1 Name“, Auszeit je Seite, „Letzten Punkt zurück“, „Zähler schließen“.
    In der Spielfolge zeigen beide Spiele rot „im Zähler 1/2“ mit Punktstand; sind beide Zähler belegt, ist
-   „Punkt für Punkt“ bei den übrigen Spielen gesperrt (Hinweis „erst einen Zähler schließen“). Beide Zähler
+   „Punkt für Punkt“ bei den übrigen Spielen gesperrt, sobald drei Zähler offen sind (Hinweis „erst einen Zähler
+   schließen“). Beide Zähler
    übertragen jeden Punkt sofort.
 4. SPIELFOLGE SCROLLT FÜR SICH (Nutzer 12.12.2026, Issue #8): Während ein oder zwei Zähler offen sind, bleiben die
    Zähler oben stehen und nur die Spielfolge darunter scrollt (eigene Scrollleiste), damit man beim Erfassen
