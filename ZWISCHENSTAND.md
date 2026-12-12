@@ -1,12 +1,17 @@
 # ZWISCHENSTAND – HSP
 
-Stand 12.12.2026: Version 0.4.0.
+Stand 12.12.2026: Version 0.4.1.
 
 Bauen (Sitzung): `/home/claude/work/hsp-build.sh` (kompiliert gegen fat-linux, Tests mit JUnit-Ersatz),
 Pakete: `/home/claude/work/hsp-pack.sh x.y.z` (JREs aus den HTS-Paketvorlagen /home/claude/rel112),
 Version an drei Stellen: HspApp.VERSION, pom.xml, /home/claude/work/hsp-manifest.txt. Screenshots:
 /home/claude/work/hspshot/run.sh <Breite> <Höhe> l|d (Demo-Spieltag, Ausgabe in out/).
 Release-Link: `python3 -I /home/claude/work/relurl-hsp.py x.y.z`.
+
+## Umgesetzt in 0.4.1
+
+#14 Zähler: +1-Knöpfe .zaehl (16,5 px / 42 px) bzw. .zaehl-klein (12,5 px / 35 px) statt gross/mittel; Schließen als
+„✕“ (.schliessen-x, Tooltip „Zähler schließen“) oben rechts in der Titelzeile der Kachel, unten entfallen.
 
 ## Umgesetzt in 0.4.0
 

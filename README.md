@@ -5,6 +5,11 @@ Mannschaftsspieltage im Tischtennis vorbereiten, die Aufstellung nach Wettspielo
 satzweise oder Punkt für Punkt erfassen und live auf den HTS-Live-Server übertragen. Am Ende entsteht der
 Spielbericht als PDF.
 
+## Neu in 0.4.1
+
+- Zähler: die +1-Knöpfe sind etwa 75 % so groß wie bisher; geschlossen wird ein Zähler mit dem kleinen ✕ oben rechts
+  in seiner Kachel – unten bleiben nur Auszeit und „Punkt zurück“, die Spielfolge bekommt mehr Platz.
+
 ## Neu in 0.4.0
 
 - Neuer Kopf beim Spieltag: „← Alle Spieltage“ als Link über dem Titel; darunter links die Reiter, rechts

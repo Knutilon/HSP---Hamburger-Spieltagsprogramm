@@ -118,3 +118,8 @@
 .check-box.schalter:selected .mark { -fx-background-color: white; }
 /* 0.4.0 (#12): kleine Überschrift über den Seiten im Zähler */
 .seiten-titel { -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: -hsp-muted; }
+/* 0.4.1: Zählknöpfe etwa 75 % (vorher gross 22 px / 56 px, mittel 16 px / 46 px), Schließen als ✕ */
+.button.zaehl { -fx-font-size: 16.5px; -fx-min-height: 42px; -fx-pref-height: 42px; -fx-padding: 0 14 0 14; }
+.button.zaehl-klein { -fx-font-size: 12.5px; -fx-min-height: 35px; -fx-pref-height: 35px; -fx-padding: 0 10 0 10; }
+.button.schliessen-x { -fx-font-size: 13px; -fx-min-width: 30px; -fx-pref-width: 30px; -fx-max-width: 30px; -fx-min-height: 30px; -fx-pref-height: 30px; -fx-max-height: 30px; -fx-padding: 0; -fx-background-radius: 999; -fx-border-radius: 999; -fx-text-fill: -hsp-muted; }
+.button.schliessen-x:hover { -fx-text-fill: -hsp-navy; }

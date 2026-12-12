@@ -886,8 +886,9 @@ public final class SpieltagView {
         Label saetze = Ui.label("Satz " + (s.saetze.size() + 1) + (s.saetze.isEmpty() ? "" : " · Sätze " + s.saetzeText()), "muted");
         Label pa = Ui.fest(s.laufend == null ? "–" : String.valueOf(s.laufend[0]), kompakt ? "zaehler-klein" : "zaehler");
         Label pb = Ui.fest(s.laufend == null ? "–" : String.valueOf(s.laufend[1]), kompakt ? "zaehler-klein" : "zaehler");
-        Button plusA = Ui.knopf("+1 " + na, () -> punkt(s, 'A'), "prim", kompakt ? "mittel" : "gross");
-        Button plusB = Ui.knopf("+1 " + nb, () -> punkt(s, 'B'), "prim", kompakt ? "mittel" : "gross");
+        // 0.4.1: Zählknöpfe etwa 75 % so groß wie bisher
+        Button plusA = Ui.knopf("+1 " + na, () -> punkt(s, 'A'), "prim", kompakt ? "zaehl-klein" : "zaehl");
+        Button plusB = Ui.knopf("+1 " + nb, () -> punkt(s, 'B'), "prim", kompakt ? "zaehl-klein" : "zaehl");
         for (Button x : List.of(plusA, plusB)) {
             x.setWrapText(true);
             x.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
@@ -943,7 +944,8 @@ public final class SpieltagView {
             fuelleZaehler();
             fuelleFolge();
         });
-        Button schliessen = Ui.knopf(kompakt ? "Schließen" : "Zähler schließen", () -> {
+        // 0.4.1: Schließen als kleines ✕ oben rechts in der Kachel
+        Button schliessen = Ui.knopf("✕", () -> {
             if (s.laufend != null && s.laufend[0] + s.laufend[1] == 0 && s.saetze.isEmpty()) s.laufend = null;
             aktive.remove(s);
             geaendert();
@@ -954,8 +956,15 @@ public final class SpieltagView {
         if (!kompakt) aufschlag.getChildren().add(Ui.label(begonnen
                 ? "bei einem Fehler umstellen – der Aufschlag wird ab dem aktuellen Stand neu berechnet"
                 : "danach Wechsel alle 2 Punkte, ab 10 : 10 nach jedem Punkt", "muted"));
-        VBox k = Ui.karte(Ui.leiste(Ui.fest("● live · Zähler " + nr, "chip", "live"), kopf), saetze, stand, knoepfe, aufschlag,
-                Ui.leiste(ausA, ausB, zurueck, schliessen));
+        schliessen.getStyleClass().add("schliessen-x");
+        schliessen.setTooltip(new Tooltip("Zähler schließen"));
+        schliessen.setAccessibleText("Zähler schließen");
+        FlowPane titelLeiste = Ui.leiste(Ui.fest("● live · Zähler " + nr, "chip", "live"), kopf);
+        HBox.setHgrow(titelLeiste, Priority.ALWAYS);
+        titelLeiste.setMinWidth(0);
+        HBox titel = new HBox(8, titelLeiste, schliessen);
+        titel.setAlignment(Pos.TOP_LEFT);
+        VBox k = Ui.karte(titel, saetze, stand, knoepfe, aufschlag, Ui.leiste(ausA, ausB, zurueck));
         k.getStyleClass().add("zaehler-karte");
         k.setMinWidth(260);
         k.setPrefWidth(kompakt ? 330 : 480);
