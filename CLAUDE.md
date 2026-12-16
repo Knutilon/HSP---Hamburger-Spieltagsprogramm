@@ -18,6 +18,8 @@ Schwesterprogramm zu HTS (https://github.com/Knutilon/Hamburger-Turniersoftware-
 
 - Texte nie mit „…“ abkürzen; bei Platzmangel umbrechen oder scrollen (wie HTS).
 - Prüfen bei 1366 × 768 mit Windows-Skalierung 125 % und 150 %.
+- Dunkelmodus immer mitdenken (Nutzer 17.12.2026): jede Änderung hell UND dunkel (hsp-dunkel.css), Screenshots und
+  Designvorschläge immer in beiden Fassungen.
 
 ## Datenschutz
 
