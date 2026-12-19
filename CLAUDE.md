@@ -6,6 +6,8 @@ Schwesterprogramm zu HTS (https://github.com/Knutilon/Hamburger-Turniersoftware-
 
 - Neue Wünsche: als Punkt in die Feature-Sammlung in `ZWISCHENSTAND.md` und als GitHub-Issue (Label „Feature“ bzw.
   „bug“), dann committen und pushen. Umgesetzt wird erst auf „kompilieren“.
+- Zwei Listen (Nutzer 19.12.2026): „Feature-Sammlung“ = wird beim „kompilieren“ umgesetzt; „Backlog“ = zurückgestellt,
+  NICHT kompilieren, nur auf Zuruf in die Feature-Sammlung holen.
 - „kompilieren“: Feature-Sammlung umsetzen, Version hochzählen, bauen, testen, README „Neu in x.y.z“ und
   `ZWISCHENSTAND.md` nachführen, Commit „HSP x.y.z“ (mit „Closes #…“), pushen, Pakete an den Nutzer schicken.
 - Releases kann Claude nicht selbst anlegen: dem Nutzer den vorausgefüllten Link

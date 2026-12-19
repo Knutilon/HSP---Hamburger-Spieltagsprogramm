@@ -49,7 +49,10 @@ Live-Erfassung Satzergebnis und Punkt für Punkt (Aufschlag, Auszeit, Punkt zur�
 Spielbericht-PDF (einheitliches A4-Layout); Live-Übertragung PUT/DELETE /api/spieltage/<ID> mit Nachholen von
 Löschungen (#1, nur Direktlink, keine Liste). Tests: 15 (Modell, Zufall 2000 Spieltage, PDF, Live mit Testserver).
 
-## Feature-Sammlung für 0.5.0
+## Feature-Sammlung für 0.5.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
+
+(Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
+Backlog darunter.)
 
 1. NUSCORE AUTOMATISCH AUSFÜLLEN (Nutzer 12.12.2026, Issue #9; laut Nutzer duldet der Verband das): Im Unter-Reiter
    „Spiel“ Felder „nuScore-Spielcode“ (bzw. Link zur Partie) und die PINs beider Mannschaften. HSP überträgt
@@ -62,6 +65,10 @@ Löschungen (#1, nur Direktlink, keine Liste). Tests: 15 (Modell, Zufall 2000 Sp
    Bricht die Automatisierung ab (nuScore geändert, offline), klare Meldung und Übertragungshilfe als Ersatz:
    Ansicht in nuScore-Reihenfolge zum Abtippen. Technik: Playwright/Chromium wäre zu groß fürs Paket – prüfen,
    ob JavaFX-WebView reicht (eingebettet, ohne Zusatz) oder der Standardbrowser mit Hilfsskript.
+
+## Backlog – NICHT kompilieren (Nutzer 19.12.2026: bei keinem „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
+
+(derzeit leer)
 
 ## Erledigt aus der Feature-Sammlung 0.4.0 (Text zum Nachlesen)
 
