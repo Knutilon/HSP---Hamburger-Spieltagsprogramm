@@ -16,6 +16,9 @@ Schwesterprogramm zu HTS (https://github.com/Knutilon/Hamburger-Turniersoftware-
 - Die Gegenstelle auf dem Live-Server (Seite „Mannschaftsspieltag“) gehört zu HTS (Issue #223).
 - Designvorschläge in einen Design-Canvas (aktueller Stand: https://claude.ai/artifact/Y6NZcjhSrzbAiMFf9Agxtz).
 
+- Bau- und Packskripte (`hsp-build.sh`, `hsp-pack.sh`, `relurl-hsp.py`) liegen im HTS-Repository im Ordner `werkzeuge/`
+  (Anleitung: `werkzeuge/LIESMICH.md`); in einer neuen Sitzung zuerst dort `einrichten.sh` ausführen.
+
 ## Oberfläche
 
 - Texte nie mit „…“ abkürzen; bei Platzmangel umbrechen oder scrollen (wie HTS).
